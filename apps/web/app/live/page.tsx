@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,6 +29,27 @@ function HeroDots() {
     </div>
   );
 }
+
+
+export const metadata: Metadata = {
+  title: "Live casino в Україні — рулетка, blackjack і шоу",
+  description: "Live casino SlotCity: огляд рулетки, blackjack, wheel-шоу та VIP-столів. Перевіряйте правила й доступність ігор. 21+.",
+  alternates: {
+    canonical: "/live"
+  },
+  openGraph: {
+    type: "website",
+    locale: "uk_UA",
+    title: "Live casino в Україні — рулетка, blackjack і шоу | SlotCity",
+    description: "Live casino SlotCity: огляд рулетки, blackjack, wheel-шоу та VIP-столів. Перевіряйте правила й доступність ігор. 21+.",
+    url: "/live"
+  },
+  twitter: {
+    card: "summary",
+    title: "Live casino в Україні — рулетка, blackjack і шоу | SlotCity",
+    description: "Live casino SlotCity: огляд рулетки, blackjack, wheel-шоу та VIP-столів. Перевіряйте правила й доступність ігор. 21+."
+  }
+};
 
 export default async function LivePage() {
   const [page, routeContent] = await Promise.all([
