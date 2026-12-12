@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,6 +16,22 @@ import { MobileDock } from "../components/mobile-dock";
 import { SideRail } from "../components/side-rail";
 import { SiteFooter } from "../components/site-footer";
 import { TopIconCarousel } from "../components/top-icon-carousel";
+
+export const metadata: Metadata = {
+  title: "Слоти онлайн — каталог ігрових автоматів",
+  description:
+    "Переглядайте каталог слотів SlotCity: ігрові автомати, тематичні добірки, популярні ігри та провайдери. Ознайомтеся з правилами кожної гри. 21+.",
+  alternates: {
+    canonical: "/catalog"
+  },
+  openGraph: {
+    title: "Слоти онлайн — каталог ігрових автоматів | SlotCity",
+    description:
+      "Каталог слотів SlotCity: ігрові автомати, тематичні добірки, популярні ігри та провайдери. Відповідальна гра. 21+.",
+    url: "/catalog",
+    type: "website"
+  }
+};
 
 const sideRailItems = [
   { id: "bonus", label: "Бонуси", short: "B" },
@@ -135,7 +152,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
           <div className="slotcity-hero-overlay" />
           <div className="slotcity-hero-copy">
             <span className="slotcity-section-kicker">{page.hero.kicker}</span>
-            <h1>{page.hero.title}</h1>
+            <h1>Слоти онлайн — каталог ігрових автоматів</h1>
             <p>{page.hero.body}</p>
             <div className="slotcity-hero-actions">
               {page.hero.actions.map((action) => (
@@ -422,6 +439,42 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
               position={index + 1}
             />
           ))}
+        </div>
+      </Reveal>
+
+      <Reveal className="slotcity-seo-shell" delay={0.23}>
+        <section className="slotcity-seo-lead" aria-labelledby="slotcity-slots-guide">
+          <span className="slotcity-section-kicker">Каталог SlotCity</span>
+          <h2 id="slotcity-slots-guide">Слоти онлайн: каталог ігрових автоматів</h2>
+          <p>
+            Слоти онлайн — це цифрові ігрові автомати з різними темами, правилами та бонусними
+            механіками. У каталозі SlotCity зібрані тематичні добірки, популярні ігри та добірки
+            за провайдерами. Доступність окремих ігор може змінюватися.
+          </p>
+          <p>
+            Слова «слоти» та slots позначають ту саму категорію ігрових автоматів; у
+            російськомовних пошукових запитах також трапляється написання «слоты». Ця сторінка
+            подає інформацію українською, тому основний термін каталогу — «слоти».
+          </p>
+        </section>
+        <div className="slotcity-seo-grid">
+          <article className="slotcity-seo-card">
+            <span className="slotcity-section-kicker">Перед грою</span>
+            <h3>Ознайомтеся з правилами слота</h3>
+            <p>
+              Перед запуском перегляньте правила, особливості механіки та умови конкретної гри.
+              Не покладайтеся на назву чи зображення — важливі деталі вказані в описі гри.
+            </p>
+          </article>
+          <article className="slotcity-seo-card">
+            <span className="slotcity-section-kicker">Відповідальна гра</span>
+            <h3>Грайте відповідально</h3>
+            <p>
+              Участь в азартних іграх — лише для осіб віком від 21 року. Встановлюйте власні
+              обмеження та пам’ятайте: азартна гра не є способом заробітку й може призвести до
+              фінансових втрат.
+            </p>
+          </article>
         </div>
       </Reveal>
 
