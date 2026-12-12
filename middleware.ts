@@ -7,6 +7,8 @@ export const config = {
   matcher: [
     "/",
     "/(uk|en|ru|it)/:path*",
-    "/((?!_next|_vercel|.*\\..*).*)",
+    // NextAuth and API routes must bypass locale redirects so OAuth state
+    // cookies are created and returned on the same unmodified endpoint.
+    "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
   ],
 };
