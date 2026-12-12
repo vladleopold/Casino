@@ -11,6 +11,8 @@ COPY release/slotcity-render-backend/tsconfig.base.json tsconfig.base.json
 COPY release/slotcity-render-backend/turbo.json turbo.json
 COPY release/slotcity-render-backend/apps/events apps/events
 COPY release/slotcity-render-backend/packages/analytics-schema packages/analytics-schema
+# analytics-schema imports DeviceType from this workspace package.
+COPY release/slotcity-render-backend/packages/types packages/types
 
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter events build
