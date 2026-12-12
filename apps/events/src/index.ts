@@ -36,7 +36,8 @@ import {
   upsertFinanceAdminUser,
   upsertGoogleUser,
   verifyCredentialUser,
-  removeFinanceAdminUser
+  removeFinanceAdminUser,
+  checkStorefrontDatabase
 } from "./storefront-auth.js";
 
 const app = Fastify({
@@ -287,6 +288,26 @@ app.get("/health", async () => {
     status: "ok",
     service: "events"
   };
+});
+
+// Readiness is separate from liveness so a database outage does not cause
+// Render to restart an otherwise healthy events process.
+app.get("/health/ready", async (request, reply) => {
+  try {
+    await checkStorefrontDatabase();
+    return {
+      status: "ok",
+      service: "events",
+      checks: { database: "ok" }
+    };
+  } catch {
+    request.log.warn("Storefront database readiness check failed.");
+    return reply.code(503).send({
+      status: "not_ready",
+      service: "events",
+      checks: { database: "unavailable" }
+    });
+  }
 });
 
 app.post("/auth/register", async (request, reply) => {
