@@ -12,7 +12,7 @@ import { TrackedLink } from "../components/tracked-link";
 
 
 export const metadata: Metadata = {
-  title: "Турніри SlotCity — кампанії та призові добірки",
+  title: "Турніри — кампанії та призові добірки",
   description: "Турніри SlotCity: активні кампанії, тематичні добірки та призові пропозиції. Ознайомтеся з умовами участі. 21+.",
   alternates: {
     canonical: "/tournaments"
