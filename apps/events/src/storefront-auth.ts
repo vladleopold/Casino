@@ -333,22 +333,37 @@ function buildId(prefix: string) {
 
 function getPool() {
   if (!globalThis.__slotcityEventsAuthPool) {
-    if (STORE_DB_URL) {
+    // Prefer Render's linked database settings: they follow the active casino-db
+    // resource and must not be shadowed by an old manually configured URL.
+    const hasManagedDatabaseConfig = Boolean(
+      DB_HOST && DB_PORT && DB_DATABASE && DB_USER && DB_PASSWORD
+    );
+
+    if (hasManagedDatabaseConfig) {
+      const port = Number(DB_PORT);
+
+      if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new Error("DB_PORT must be a valid TCP port.");
+      }
+
+      const host = DB_HOST!.trim();
+      globalThis.__slotcityEventsAuthPool = new Pool({
+        host,
+        port,
+        database: DB_DATABASE!.trim(),
+        user: DB_USER!.trim(),
+        password: DB_PASSWORD,
+        ssl: host.includes("render.com") ? { rejectUnauthorized: false } : undefined
+      });
+    } else if (STORE_DB_URL) {
+      // Keep the connection URL as a fallback for deployments that do not
+      // provide Render's individual DB_* variables.
       globalThis.__slotcityEventsAuthPool = new Pool({
         connectionString: STORE_DB_URL,
         ssl:
           STORE_DB_URL.includes("render.com") || STORE_DB_URL.includes("neon.tech")
             ? { rejectUnauthorized: false }
             : undefined
-      });
-    } else if (DB_HOST && DB_PORT && DB_DATABASE && DB_USER && DB_PASSWORD) {
-      globalThis.__slotcityEventsAuthPool = new Pool({
-        host: DB_HOST,
-        port: Number(DB_PORT),
-        database: DB_DATABASE,
-        user: DB_USER,
-        password: DB_PASSWORD,
-        ssl: DB_HOST.includes("render.com") ? { rejectUnauthorized: false } : undefined
       });
     } else {
       throw new Error("Storefront auth database is not configured.");
