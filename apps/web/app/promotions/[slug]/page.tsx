@@ -67,7 +67,7 @@ const promoSeo: Record<string, { title: string; description: string }> = {
     description: "Дізнайтеся про VIP-напрям SlotCity, преміальні зали та персональні пропозиції. Доступність залежить від умов програми. 21+."
   },
   "lucky-season": {
-    title: "Сезон удачі SlotCity — турніри та призові кампанії",
+    title: "Сезон удачі — турніри та призові кампанії",
     description: "Сезонна промо-сторінка SlotCity: турніри, prize drops та кампанії. Перевірте умови участі й терміни. 21+."
   }
 };
