@@ -20,13 +20,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "uk_UA",
-    title: "Бонуси та акції SlotCity — актуальні пропозиції | SlotCity",
+    title: "Бонуси та акції — актуальні пропозиції | SlotCity",
     description: "Огляд промо SlotCity: вітальні пропозиції, сезонні акції та місії. Перегляньте умови кожної пропозиції. Азартні ігри 21+.",
     url: "/promotions"
   },
   twitter: {
     card: "summary",
-    title: "Бонуси та акції SlotCity — актуальні пропозиції | SlotCity",
+    title: "Бонуси та акції — актуальні пропозиції | SlotCity",
     description: "Огляд промо SlotCity: вітальні пропозиції, сезонні акції та місії. Перегляньте умови кожної пропозиції. Азартні ігри 21+."
   }
 };
