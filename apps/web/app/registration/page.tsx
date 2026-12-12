@@ -30,7 +30,7 @@ const registrationSteps = [
 
 
 export const metadata: Metadata = {
-  title: "Реєстрація SlotCity — створення акаунта",
+  title: "Реєстрація — створення акаунта",
   description: "Дізнайтеся, як створити акаунт SlotCity за телефоном, email або підтримуваним способом входу. Азартні ігри — лише 21+.",
   alternates: {
     canonical: "/registration"
