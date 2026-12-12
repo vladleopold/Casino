@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -12,6 +13,22 @@ import { PromotionSlider } from "./components/PromotionSlider";
 import { HeroSlider } from "./components/hero-slider";
 import { SideRail } from "./components/side-rail";
 import { TopIconCarousel } from "./components/top-icon-carousel";
+
+export const metadata: Metadata = {
+  title: "Онлайн-казино та слоти в Україні",
+  description:
+    "SlotCity — каталог слотів, ігрових автоматів, live-ігор та тематичних добірок. Ознайомтеся з правилами й інформацією про відповідальну гру. 21+.",
+  alternates: {
+    canonical: "/"
+  },
+  openGraph: {
+    title: "Онлайн-казино та слоти в Україні | SlotCity",
+    description:
+      "Каталог слотів, ігрових автоматів, live-ігор та тематичних добірок SlotCity. Відповідальна гра. 21+.",
+    url: "/",
+    type: "website"
+  }
+};
 
 function HeroDots() {
   return (
@@ -87,7 +104,7 @@ export default async function HomePage() {
         }))}
       />
 
-      <h1 className="slotcity-sr-only">SlotCity казино онлайн</h1>
+      <h1 className="slotcity-sr-only">SlotCity — онлайн-казино та слоти в Україні</h1>
 
       <Reveal
         className="slotcity-promo-strip"
