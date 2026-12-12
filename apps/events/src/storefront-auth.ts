@@ -373,6 +373,15 @@ function getPool() {
   return globalThis.__slotcityEventsAuthPool;
 }
 
+/**
+ * Performs a read-only database connectivity check.
+ * It intentionally does not initialize or alter the storefront schema.
+ */
+export async function checkStorefrontDatabase() {
+  const pool = getPool();
+  await pool.query("SELECT 1");
+}
+
 async function ensureSchema() {
   if (!globalThis.__slotcityEventsAuthSchemaInit) {
     globalThis.__slotcityEventsAuthSchemaInit = (async () => {
