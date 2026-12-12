@@ -38,13 +38,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "uk_UA",
-    title: "Реєстрація SlotCity — створення акаунта | SlotCity",
+    title: "Реєстрація — створення акаунта | SlotCity",
     description: "Дізнайтеся, як створити акаунт SlotCity за телефоном, email або підтримуваним способом входу. Азартні ігри — лише 21+.",
     url: "/registration"
   },
   twitter: {
     card: "summary",
-    title: "Реєстрація SlotCity — створення акаунта | SlotCity",
+    title: "Реєстрація — створення акаунта | SlotCity",
     description: "Дізнайтеся, як створити акаунт SlotCity за телефоном, email або підтримуваним способом входу. Азартні ігри — лише 21+."
   }
 };
