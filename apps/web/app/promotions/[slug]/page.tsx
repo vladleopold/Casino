@@ -63,7 +63,7 @@ const promoSeo: Record<string, { title: string; description: string }> = {
     description: "Інформація про вітальний пакет SlotCity, перші депозити та порядок активації бонусної пропозиції. 21+."
   },
   "city-vip": {
-    title: "CITY VIP SlotCity — преміальні пропозиції та зали",
+    title: "CITY VIP — преміальні пропозиції та зали",
     description: "Дізнайтеся про VIP-напрям SlotCity, преміальні зали та персональні пропозиції. Доступність залежить від умов програми. 21+."
   },
   "lucky-season": {
