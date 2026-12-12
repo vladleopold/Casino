@@ -113,7 +113,7 @@ services:
     runtime: node
     plan: free
     rootDir: release/slotcity-render-backend
-    autoDeployTrigger: off
+    autoDeployTrigger: commit
     buildCommand: corepack pnpm install --frozen-lockfile
     startCommand: corepack pnpm --filter events exec tsx src/index.ts
     healthCheckPath: /health
