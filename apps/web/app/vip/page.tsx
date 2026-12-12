@@ -12,7 +12,7 @@ import { TrackedLink } from "../components/tracked-link";
 
 
 export const metadata: Metadata = {
-  title: "VIP-клуб SlotCity — переваги та VIP-зали",
+  title: "VIP-клуб — переваги та VIP-зали",
   description: "Інформація про VIP-напрям SlotCity: преміальні добірки, live-зали та персональні умови. Доступність залежить від правил програми. 21+.",
   alternates: {
     canonical: "/vip"
