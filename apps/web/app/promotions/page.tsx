@@ -12,7 +12,7 @@ import { TrackedLink } from "../components/tracked-link";
 
 
 export const metadata: Metadata = {
-  title: "Бонуси та акції SlotCity — актуальні пропозиції",
+  title: "Бонуси та акції — актуальні пропозиції",
   description: "Огляд промо SlotCity: вітальні пропозиції, сезонні акції та місії. Перегляньте умови кожної пропозиції. Азартні ігри 21+.",
   alternates: {
     canonical: "/promotions"
