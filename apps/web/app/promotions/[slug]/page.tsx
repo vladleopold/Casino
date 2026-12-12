@@ -59,7 +59,7 @@ const promoPages: Record<string, PromoPage> = {
 
 const promoSeo: Record<string, { title: string; description: string }> = {
   "welcome-pack": {
-    title: "Вітальний пакет SlotCity — умови стартового бонусу",
+    title: "Вітальний пакет — умови стартового бонусу",
     description: "Інформація про вітальний пакет SlotCity, перші депозити та порядок активації бонусної пропозиції. 21+."
   },
   "city-vip": {
