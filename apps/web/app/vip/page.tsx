@@ -20,13 +20,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "uk_UA",
-    title: "VIP-клуб SlotCity — переваги та VIP-зали | SlotCity",
+    title: "VIP-клуб — переваги та VIP-зали | SlotCity",
     description: "Інформація про VIP-напрям SlotCity: преміальні добірки, live-зали та персональні умови. Доступність залежить від правил програми. 21+.",
     url: "/vip"
   },
   twitter: {
     card: "summary",
-    title: "VIP-клуб SlotCity — переваги та VIP-зали | SlotCity",
+    title: "VIP-клуб — переваги та VIP-зали | SlotCity",
     description: "Інформація про VIP-напрям SlotCity: преміальні добірки, live-зали та персональні умови. Доступність залежить від правил програми. 21+."
   }
 };
