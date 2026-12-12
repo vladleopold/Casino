@@ -20,13 +20,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "uk_UA",
-    title: "Турніри SlotCity — кампанії та призові добірки | SlotCity",
+    title: "Турніри — кампанії та призові добірки | SlotCity",
     description: "Турніри SlotCity: активні кампанії, тематичні добірки та призові пропозиції. Ознайомтеся з умовами участі. 21+.",
     url: "/tournaments"
   },
   twitter: {
     card: "summary",
-    title: "Турніри SlotCity — кампанії та призові добірки | SlotCity",
+    title: "Турніри — кампанії та призові добірки | SlotCity",
     description: "Турніри SlotCity: активні кампанії, тематичні добірки та призові пропозиції. Ознайомтеся з умовами участі. 21+."
   }
 };
