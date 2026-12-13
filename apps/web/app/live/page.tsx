@@ -67,6 +67,7 @@ export default async function LivePage() {
 
 
       <Reveal
+        aboveTheFold
         className="slotcity-promo-strip"
         delay={0.02}
         trackView={{
@@ -110,7 +111,7 @@ export default async function LivePage() {
       </Reveal>
 
       <section className="slotcity-hero-grid slotcity-live-hero-grid">
-        <Reveal className="slotcity-hero-card slotcity-hero-card-primary">
+        <Reveal aboveTheFold className="slotcity-hero-card slotcity-hero-card-primary">
           <Image
             src="/slotcity/assets/promos/city-vip-slider.webp"
             alt="Live casino hero"
