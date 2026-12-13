@@ -38,6 +38,27 @@ export function LayoutShell({
         />
       </Suspense>
       <div className="slotcity-layout-shell">
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "6px 14px",
+            padding: "10px 18px",
+            background: "linear-gradient(90deg, #3b2411, #513715)",
+            borderBottom: "1px solid rgba(255, 209, 90, 0.35)",
+            color: "#fff4d6",
+            fontSize: "13px",
+            lineHeight: 1.45,
+            textAlign: "center"
+          }}
+        >
+          <strong>ДЕМО-ПРОТОТИП — НЕ ДІЮЧЕ КАЗИНО</strong>
+          <span>Ліцензію оператора PlayCity для цього проєкту не отримано. Реєстрація гравців, депозити, ставки та виплати вимкнені.</span>
+        </div>
         <Suspense fallback={null}>
           <Header
             onMenuClick={() => setIsSidebarOpen(true)}

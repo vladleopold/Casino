@@ -1,23 +1,5 @@
-import { ImportedSourcePage, buildImportedMetadata } from "../components/imported-source-page";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export async function generateMetadata({
-  params
-}: {
-  params: Promise<{ slug: string[] }>;
-}) {
-  const { slug } = await params;
-
-  return buildImportedMetadata(`/${slug.join("/")}`);
-}
-
-export default async function CatchAllPage({
-  params
-}: {
-  params: Promise<{ slug: string[] }>;
-}) {
-  const { slug } = await params;
-
-  return <ImportedSourcePage sourcePath={`/${slug.join("/")}`} />;
+export default function PrelaunchRouteGuard() {
+  redirect("/");
 }

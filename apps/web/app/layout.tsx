@@ -1,37 +1,36 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 
-import { appConfig } from "@slotcity/config";
 import { Providers } from "./providers";
 
 import "./globals.css";
 
 const siteUrl = "https://web-iota-neon-58.vercel.app";
-const siteTitle = "SlotCity — онлайн-казино та слоти в Україні";
+const siteTitle = "Демонстраційний прототип ігрової платформи";
 const siteDescription =
-  "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.";
+  "Демонстраційна версія майбутньої ігрової платформи. Операторська ліцензія PlayCity для цього проєкту не отримана; реальні гроші не приймаються.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: appConfig.siteName,
+  applicationName: "Демо-проєкт казино",
   title: {
     default: siteTitle,
-    template: "%s | SlotCity"
+    template: "%s | Демо-проєкт"
   },
   description: siteDescription,
   openGraph: {
     type: "website",
     locale: "uk_UA",
-    siteName: appConfig.siteName,
+    siteName: "Демо-проєкт казино",
     title: siteTitle,
     description: siteDescription
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
     googleBot: {
-      index: true,
-      follow: true,
+      index: false,
+      follow: false,
       "max-image-preview": "large"
     }
   }
