@@ -107,6 +107,7 @@ export default async function HomePage() {
       <h1 className="slotcity-sr-only">SlotCity — онлайн-казино та слоти в Україні</h1>
 
       <Reveal
+        aboveTheFold
         className="slotcity-promo-strip"
         data-block-id="home-promo-strip"
         data-block-name="Home promo strip"
