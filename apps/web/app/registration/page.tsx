@@ -1,65 +1,26 @@
-import { LayoutShell } from "../components/layout-shell";
-import { MobileDock } from "../components/mobile-dock";
-import { SiteFooter } from "../components/site-footer";
+import Link from "next/link";
 
 export default function RegistrationPage() {
   return (
-    <LayoutShell route="registration">
-      <main className="slotcity-home slotcity-route-page slotcity-registration-page">
-        <div className="slotcity-page-glow slotcity-page-glow-gold" />
-        <div className="slotcity-page-glow slotcity-page-glow-green" />
-
-        <section className="slotcity-registration-hero">
-          <div className="slotcity-registration-copy">
-            <span className="slotcity-section-kicker">Підготовка проєкту</span>
-            <h1>Реєстрація поки недоступна</h1>
-            <p>
-              Це демонстраційний прототип майбутньої платформи. Проєкт проходить
-              юридичну та технічну підготовку до ліцензування. На цьому етапі ми
-              не створюємо акаунти гравців, не збираємо платіжні дані та не
-              приймаємо депозити, ставки або заявки на виплату.
-            </p>
-            <div className="slotcity-chip-row">
-              <span>Демо-режим</span>
-              <span>Без реальних коштів</span>
-              <span>Запуск після ліцензування</span>
-            </div>
-          </div>
-
-          <div className="slotcity-registration-media">
-            <div className="slotcity-registration-panel">
-              <span className="slotcity-section-kicker">Статус</span>
-              <strong>Готуємо платформу до запуску</strong>
-              <p>
-                Реєстрація, каса та реальні ігрові операції будуть доступні
-                лише після отримання необхідних дозволів і завершення
-                регуляторної перевірки.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="slotcity-editorial-grid">
-          <article className="slotcity-live-info-card">
-            <span className="slotcity-section-kicker">Етап 1</span>
-            <h3>Юридична підготовка</h3>
-            <p>Реєстрація оператора, підтвердження капіталу та підготовка документів для PlayCity.</p>
-          </article>
-          <article className="slotcity-live-info-card">
-            <span className="slotcity-section-kicker">Етап 2</span>
-            <h3>Технічна підготовка</h3>
-            <p>Тестування платформи, безпеки, інтеграцій та вимог державного моніторингу.</p>
-          </article>
-          <article className="slotcity-live-info-card">
-            <span className="slotcity-section-kicker">Етап 3</span>
-            <h3>Запуск після дозволів</h3>
-            <p>Реальні акаунти й фінансові операції не активуються до завершення всіх обов'язкових процедур.</p>
-          </article>
-        </section>
-
-        <SiteFooter route="registration" />
-        <MobileDock />
-      </main>
-    </LayoutShell>
+    <main className="prelaunch-page prelaunch-status-page">
+      <header className="prelaunch-header">
+        <Link href="/" className="prelaunch-brand"><span className="prelaunch-brand-mark">CP</span><span><strong>CASINO PROJECT</strong><small>Investment & platform development</small></span></Link>
+        <Link href="/" className="prelaunch-header-cta">На головну <span>↗</span></Link>
+      </header>
+      <section className="prelaunch-status-detail">
+        <div className="prelaunch-eyebrow"><span /> СТАТУС ПІДГОТОВКИ</div>
+        <h1>Реєстрація гравців поки <em>недоступна</em></h1>
+        <p>Це демонстраційний прототип майбутньої платформи. Юридична компанія, операторська ліцензія та виробнича платіжна інфраструктура ще не оформлені.</p>
+        <div className="prelaunch-notice"><strong>РЕАЛЬНІ ГРОШІ НЕ ПРИЙМАЮТЬСЯ.</strong><span>Не вводьте паролі, платіжні реквізити, документи або інші персональні дані. Депозити, ставки, ігрові баланси та виплати вимкнені.</span></div>
+        <div className="prelaunch-status-grid">
+          <article><small>Юридична компанія</small><strong>Підготовка</strong><span>ТОВ ще не зареєстровано</span></article>
+          <article><small>Інвестування</small><strong>Пошук equity-партнера</strong><span>Бюджет узгоджується</span></article>
+          <article><small>Платформа</small><strong>Hybrid-концепція</strong><span>Лише демонстраційний режим</span></article>
+          <article><small>Ліцензія PlayCity</small><strong>Не отримана</strong><span>Заявка не подана</span></article>
+        </div>
+        <Link href="/" className="prelaunch-button-primary">Повернутися до огляду <span>→</span></Link>
+      </section>
+      <footer className="prelaunch-footer"><span>CASINO PROJECT · ДЕМО-ПРОЄКТ · НЕ ЛІЦЕНЗОВАНО</span></footer>
+    </main>
   );
 }

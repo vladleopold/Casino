@@ -1,14 +1,37 @@
-import createMiddleware from "next-intl/middleware";
-import { routing } from "./apps/web/src/i18n";
+import { NextRequest, NextResponse } from "next/server";
 
-export default createMiddleware(routing);
+const PUBLIC_PRELAUNCH_ROUTES = new Set(["/", "/registration"]);
+
+export default function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/_next/") ||
+    pathname.startsWith("/operator/") ||
+    pathname.startsWith("/ops/") ||
+    pathname === "/operator" ||
+    pathname === "/ops" ||
+    pathname === "/login"
+  ) {
+    return NextResponse.next();
+  }
+
+  if (PUBLIC_PRELAUNCH_ROUTES.has(pathname)) {
+    return NextResponse.next();
+  }
+
+  const localized = pathname.match(/^\/(uk|en|ru)(\/.*)?$/);
+  if (localized) {
+    const localizedPath = localized[2] || "/";
+    if (PUBLIC_PRELAUNCH_ROUTES.has(localizedPath)) {
+      return NextResponse.redirect(new URL(localizedPath, request.url), 308);
+    }
+  }
+
+  return NextResponse.redirect(new URL("/", request.url), 302);
+}
 
 export const config = {
-  matcher: [
-    "/",
-    "/(uk|en|ru|it)/:path*",
-    // NextAuth and API routes must bypass locale redirects so OAuth state
-    // cookies are created and returned on the same unmodified endpoint.
-    "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
-  ],
+  matcher: ["/", "/(uk|en|ru)/:path*", "/((?!api|trpc|_next|_vercel|.*\\..*).*)"]
 };
