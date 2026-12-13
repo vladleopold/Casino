@@ -9,7 +9,7 @@ import "./globals.css";
 const siteUrl = "https://web-iota-neon-58.vercel.app";
 const siteTitle = "SlotCity — онлайн-казино та слоти в Україні";
 const siteDescription =
-  "Каталог слотів та ігрових автоматів SlotCity, live-ігри, тематичні добірки й інформація про відповідальну гру. Лише для осіб віком від 21 року.";
+  "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
