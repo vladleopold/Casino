@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { DomInspector } from "./dom-inspector";
+import { shouldRenderDomInspector } from "./dom-inspector-target.js";
 import { Header } from "./header";
 import { SiteSectionNav } from "./site-section-nav";
 import { Sidebar } from "./sidebar";
@@ -47,7 +48,7 @@ export function LayoutShell({
         <Suspense fallback={null}>
           <SiteSectionNav route={route} />
         </Suspense>
-        <DomInspector />
+        {shouldRenderDomInspector(process.env.NODE_ENV) ? <DomInspector /> : null}
         {children}
       </div>
     </>
