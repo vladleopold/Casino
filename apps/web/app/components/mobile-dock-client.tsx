@@ -49,15 +49,28 @@ export function MobileDockClient({ items }: { items: MobileDockItemContent[] }) 
       isActive = pathname.startsWith(baseHref || href);
     }
 
-    return (
-      <Link
-        key={item.id}
-        href={buildDockHref(pathname, item) as any}
-        className={`slotcity-mobile-dock-item${isActive ? " is-active" : ""}`}
-        scroll={false}
-      >
+    const dockHref = buildDockHref(pathname, item);
+    const className = `slotcity-mobile-dock-item${isActive ? " is-active" : ""}`;
+    const isCatalogNavigation = !item.modal && href.split(/[?#]/, 1)[0] === "/catalog";
+    const content = (
+      <>
         <span className={`dock-icon dock-icon-${item.icon}`} />
         <span className="dock-label">{item.label}</span>
+      </>
+    );
+
+    // Keep catalog navigation functional before/without App Router hydration.
+    if (isCatalogNavigation) {
+      return (
+        <a key={item.id} href={dockHref} className={className}>
+          {content}
+        </a>
+      );
+    }
+
+    return (
+      <Link key={item.id} href={dockHref as any} className={className} scroll={false}>
+        {content}
       </Link>
     );
   };
