@@ -7,12 +7,16 @@ on:
     paths:
       - ".github/workflows/catalog-navigation-browser.yml"
       - "tests/catalog-navigation-smoke.mjs"
+      - "apps/web/app/components/tracked-link.tsx"
+      - "apps/web/app/components/mobile-dock-client.tsx"
   push:
     branches:
       - main
     paths:
       - ".github/workflows/catalog-navigation-browser.yml"
       - "tests/catalog-navigation-smoke.mjs"
+      - "apps/web/app/components/tracked-link.tsx"
+      - "apps/web/app/components/mobile-dock-client.tsx"
 
 jobs:
   catalog-navigation:
