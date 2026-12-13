@@ -9418,3 +9418,26 @@ a {
     min-width: 1100px;
   }
 }
+
+
+/* Keep reveal effects lightweight: no animation library is needed for scroll entry. */
+.slotcity-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition-property: opacity, transform;
+  transition-duration: 550ms;
+  transition-timing-function: ease-out;
+}
+
+.slotcity-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slotcity-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
