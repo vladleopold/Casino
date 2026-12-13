@@ -37,6 +37,48 @@ try {
 
   await page.locator("main").first().waitFor({ state: "visible" });
   console.log(`PASS: unhydrated header link opened ${page.url()} (HTTP ${response.status()})`);
+
+  // Verify the hydrated mobile dock uses the same working native catalog navigation.
+  const mobileContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true
+  });
+
+  try {
+    const mobilePage = await mobileContext.newPage();
+    await mobilePage.goto(siteUrl, { waitUntil: "domcontentloaded" });
+
+    const mobileCatalogLink = mobilePage.locator(
+      'nav.slotcity-mobile-dock a[href="/catalog"]'
+    );
+    await mobileCatalogLink.waitFor({ state: "visible" });
+
+    const [mobileCatalogRequest] = await Promise.all([
+      mobilePage.waitForRequest((request) => {
+        if (!request.isNavigationRequest()) return false;
+        const url = new URL(request.url());
+        return url.origin === origin && url.pathname === "/catalog";
+      }),
+      mobileCatalogLink.click()
+    ]);
+
+    const mobileResponse = await mobileCatalogRequest.response();
+    if (!mobileResponse || mobileResponse.status() !== 200) {
+      throw new Error(
+        `Mobile catalog navigation returned ${mobileResponse?.status() ?? "no response"}`
+      );
+    }
+
+    await mobilePage.waitForURL((url) => url.origin === origin && url.pathname === "/catalog");
+    await mobilePage.locator("main").first().waitFor({ state: "visible" });
+    console.log(
+      `PASS: mobile dock link opened ${mobilePage.url()} (HTTP ${mobileResponse.status()})`
+    );
+  } finally {
+    await mobileContext.close();
+  }
 } finally {
   await browser.close();
 }
