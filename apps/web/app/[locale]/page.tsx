@@ -559,7 +559,7 @@ export default async function HomePage() {
           <div className="slotcity-card-meta">
             <span>Самообмеження від 6 місяців</span>
             <span>Support 24/7</span>
-            <span>Рішення № 137-Р, 29.10.2025</span>
+            <span>Демонстраційний прототип • без реальних коштів</span>
           </div>
         </section>
       </Reveal>

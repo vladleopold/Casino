@@ -1609,9 +1609,47 @@ export async function getHomeRouteContent(): Promise<HomeRouteContent> {
     fetchDirectusSectionItems("home")
   ]);
 
-  return normalizeHomeRouteContent(
+  const normalized = normalizeHomeRouteContent(
     applyHomeSectionOverrides(applyHomeBannerOverrides(content, banners), sections, items)
   );
+
+  return {
+    ...normalized,
+    legalCard: {
+      ...normalized.legalCard,
+      kicker: "Статус проєкту",
+      title: "Демонстраційний прототип",
+      body:
+        "Цей сайт є демонстраційною версією майбутньої платформи. Операторську ліцензію PlayCity для цього проєкту не отримано. Реальні ставки, депозити та виплати недоступні.",
+      meta: ["Демо-версія", "Без реальних коштів", "Ліцензія PlayCity не отримана"]
+    },
+    faqItems: normalized.faqItems.map((item) => {
+      const searchable = `${item.question} ${item.answer}`.toLocaleLowerCase("uk-UA");
+
+      if (item.id === "faq-3" || searchable.includes("ліцензі")) {
+        return {
+          ...item,
+          question: "Чи має цей проєкт ліцензію PlayCity?",
+          answer:
+            "Ні. Це демонстраційний прототип, а не ліцензований оператор азартних ігор. Реальні ігрові та фінансові операції вимкнені."
+        };
+      }
+
+      if (
+        item.id === "faq-5" ||
+        /депозит|поповн|вивести виграш|виплат/.test(searchable)
+      ) {
+        return {
+          ...item,
+          question: "Чи можна внести депозит або вивести кошти?",
+          answer:
+            "Ні. Депозити, ставки, ігрові баланси та виплати в цьому прототипі вимкнені. Не надсилайте платіжні або персональні дані."
+        };
+      }
+
+      return item;
+    })
+  };
 }
 
 export async function getPromotionsRouteContent(): Promise<PromotionsRouteContent> {

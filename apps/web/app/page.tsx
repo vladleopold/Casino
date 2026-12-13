@@ -15,16 +15,16 @@ import { SideRail } from "./components/side-rail";
 import { TopIconCarousel } from "./components/top-icon-carousel";
 
 export const metadata: Metadata = {
-  title: "Онлайн-казино та слоти в Україні",
+  title: "Демонстраційний прототип ігрової платформи",
   description:
-    "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
+    "Демонстраційна версія майбутньої ігрової платформи. Операторська ліцензія PlayCity для цього проєкту не отримана; реальні гроші не приймаються.",
   alternates: {
     canonical: "/"
   },
   openGraph: {
-    title: "Онлайн-казино та слоти в Україні | SlotCity",
+    title: "Демонстраційний прототип ігрової платформи",
     description:
-      "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
+      "Демонстраційна версія майбутньої ігрової платформи. Операторська ліцензія PlayCity для цього проєкту не отримана; реальні гроші не приймаються.",
     url: "/",
     type: "website"
   }
@@ -576,7 +576,7 @@ export default async function HomePage() {
           <div className="slotcity-card-meta">
             <span>Самообмеження від 6 місяців</span>
             <span>Support 24/7</span>
-            <span>Рішення № 137-Р, 29.10.2025</span>
+            <span>Демонстраційний прототип • без реальних коштів</span>
           </div>
         </section>
       </Reveal>

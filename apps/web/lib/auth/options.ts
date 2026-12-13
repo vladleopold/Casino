@@ -31,10 +31,12 @@ function toAuthUser(user: StorefrontUser) {
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID?.trim();
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET?.trim();
 const OPS_APP = isOpsApp();
+// Player authentication remains disabled until licensing and compliance approval.
+const STOREFRONT_AUTH_ENABLED = false;
 
 const providers: NextAuthOptions["providers"] = [];
 
-if (!OPS_APP) {
+if (!OPS_APP && STOREFRONT_AUTH_ENABLED) {
   providers.push(
     CredentialsProvider({
       name: "Email",
@@ -67,7 +69,7 @@ if (!OPS_APP) {
   );
 }
 
-if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET) {
+if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && (OPS_APP || STOREFRONT_AUTH_ENABLED)) {
   providers.push(
     GoogleProvider({
       clientId: GOOGLE_CLIENT_ID,
@@ -108,6 +110,10 @@ export const authOptions: NextAuthOptions = {
         user.lastLoginAt = new Date().toISOString();
         user.lastSeenAt = new Date().toISOString();
         return true;
+      }
+
+      if (!STOREFRONT_AUTH_ENABLED) {
+        return false;
       }
 
       if (account?.provider !== "google" || !user.email) {
