@@ -147,6 +147,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
             alt="Каталог слотів"
             fill
             priority
+              fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
