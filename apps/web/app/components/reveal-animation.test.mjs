@@ -23,3 +23,7 @@ test("reduced-motion preference disables reveal animation", () => {
     false
   );
 });
+
+test("reveal animation remains enabled by default", () => {
+  assert.equal(shouldAnimateReveal(), true);
+});
