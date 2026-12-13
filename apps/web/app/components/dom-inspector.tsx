@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { isInspectorInteractiveTarget } from "./dom-inspector-target.js";
 
 type InspectorBox = {
   top: number;
@@ -35,6 +36,11 @@ function buildSelector(element: HTMLElement) {
 
 function getInspectableElement(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) {
+    return null;
+  }
+
+  // Never intercept real controls: links must retain their native navigation.
+  if (isInspectorInteractiveTarget(target)) {
     return null;
   }
 
