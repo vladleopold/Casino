@@ -16,6 +16,10 @@
         "interaction-to-next-paint": ["error", { "maxNumericValue": 200 }],
         "total-byte-weight": ["warn", { "maxNumericValue": 350000 }]
       }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "./lhci-reports"
     }
   }
 }
