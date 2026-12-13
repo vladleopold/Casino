@@ -46,7 +46,11 @@ export function TrackedLink({
     onClick?.(clickEvent);
   };
 
-  if (isExternalHref(resolvedHref) || target === "_blank") {
+  // The catalog route must remain reachable even when the App Router is not hydrated.
+  // Use a native document navigation for catalog links; other internal links stay client-side.
+  const isCatalogNavigation = resolvedHref.split(/[?#]/, 1)[0] === "/catalog";
+
+  if (isExternalHref(resolvedHref) || target === "_blank" || isCatalogNavigation) {
     return (
       <a
         href={resolvedHref}
