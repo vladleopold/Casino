@@ -1,1 +1,5 @@
-export { default } from "../../my-city/page";
+import { redirect } from "next/navigation";
+
+export default function PrelaunchRouteGuard() {
+  redirect("/");
+}
