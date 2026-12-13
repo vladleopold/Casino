@@ -91,6 +91,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
       />
 
       <Reveal
+        aboveTheFold
         className="slotcity-promo-strip"
         delay={0.02}
         trackView={{
@@ -140,12 +141,13 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
         enabledClassName="slotcity-hero-grid-experiment"
         surfaceId="catalog_hero"
       >
-        <Reveal className="slotcity-hero-card slotcity-hero-card-primary">
+        <Reveal aboveTheFold className="slotcity-hero-card slotcity-hero-card-primary">
           <Image
             src="/slotcity/assets/hero-card-live.webp"
             alt="Каталог слотів"
             fill
             priority
+            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />

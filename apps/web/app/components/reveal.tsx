@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, type CSSProperties, type PropsWithChildren } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type CSSProperties, type PropsWithChildren } from "react";
 import type { PlatformEventName } from "@slotcity/analytics-schema";
 import type { TrackerCapturePayload } from "@slotcity/tracking";
 
 import { useSlotcityAnalytics } from "./analytics-context";
+import { shouldAnimateReveal } from "./reveal-animation.js";
 
 type RevealDomProps = {
   id?: string;
@@ -22,6 +22,7 @@ type RevealDomProps = {
 interface RevealProps extends PropsWithChildren, RevealDomProps {
   className?: string;
   delay?: number;
+  aboveTheFold?: boolean;
   trackView?: {
     event: PlatformEventName;
     payload?: TrackerCapturePayload;
@@ -32,31 +33,82 @@ export function Reveal({
   children,
   className = "",
   delay = 0,
+  aboveTheFold = false,
   trackView,
+  style,
   ...rest
 }: RevealProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const hasTrackedViewportRef = useRef(false);
   const { capture } = useSlotcityAnalytics();
+  const elementRef = useRef<HTMLDivElement>(null);
+  const hasTrackedViewportRef = useRef(false);
+  const trackViewRef = useRef(trackView);
+  const captureRef = useRef(capture);
+  trackViewRef.current = trackView;
+  captureRef.current = capture;
+
+  const [isVisible, setIsVisible] = useState(
+    !shouldAnimateReveal({ aboveTheFold })
+  );
+
+  useEffect(() => {
+    const element = elementRef.current;
+    if (!element) {
+      return undefined;
+    }
+
+    const reveal = () => {
+      setIsVisible(true);
+      const currentTrackView = trackViewRef.current;
+      if (!currentTrackView || hasTrackedViewportRef.current) {
+        return;
+      }
+
+      hasTrackedViewportRef.current = true;
+      void captureRef.current(currentTrackView.event, currentTrackView.payload);
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIsVisible(true);
+    }
+
+    if (!("IntersectionObserver" in window)) {
+      reveal();
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          reveal();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "100px" }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [aboveTheFold]);
+
+  const revealClassName = [
+    "slotcity-reveal",
+    isVisible ? "is-visible" : "",
+    className
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <motion.div
+    <div
       {...rest}
-      className={className}
-      initial={prefersReducedMotion ? undefined : { opacity: 0, y: 22 }}
-      whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-      onViewportEnter={() => {
-        if (!trackView || hasTrackedViewportRef.current) {
-          return;
-        }
-
-        hasTrackedViewportRef.current = true;
-        void capture(trackView.event, trackView.payload);
+      ref={elementRef}
+      className={revealClassName}
+      style={{
+        ...style,
+        transitionDelay: style?.transitionDelay ?? `${delay}s`
       }}
-      viewport={{ once: true, margin: "100px" }}
-      transition={{ duration: 0.55, delay, ease: "easeOut" }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
