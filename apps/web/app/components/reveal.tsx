@@ -39,7 +39,7 @@ export function Reveal({
   ...rest
 }: RevealProps) {
   const prefersReducedMotion = useReducedMotion();
-  const animateReveal = shouldAnimateReveal({ aboveTheFold, prefersReducedMotion });
+  const animateReveal = shouldAnimateReveal({ aboveTheFold, prefersReducedMotion: prefersReducedMotion ?? false });
   const hasTrackedViewportRef = useRef(false);
   const { capture } = useSlotcityAnalytics();
 
