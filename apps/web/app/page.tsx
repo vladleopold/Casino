@@ -26,9 +26,18 @@ export const metadata: Metadata = {
     description:
       "Каталог слотів, ігрових автоматів, live-ігор та тематичних добірок SlotCity. Відповідальна гра. 21+.",
     url: "/",
-    type: "website"
+    type: "website",
+    siteName: "SlotCity"
   }
 };
+
+const websiteStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "SlotCity",
+  alternateName: ["Slot City", "Слот Сіті"],
+  url: "https://web-iota-neon-58.vercel.app/"
+} as const;
 
 function HeroDots() {
   return (
@@ -85,6 +94,7 @@ export default async function HomePage() {
 
   return (
     <LayoutShell route="home">
+      <script type="application/ld+json">{JSON.stringify(websiteStructuredData)}</script>
       <main className="slotcity-home slotcity-home-page">
       <div className="slotcity-page-glow slotcity-page-glow-gold" />
       <div className="slotcity-page-glow slotcity-page-glow-green" />
