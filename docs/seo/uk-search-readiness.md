@@ -13,13 +13,13 @@ The default branch currently advertises index/follow, while the separate draft `
 | `/` | SlotCity brand + online entertainment in Ukraine | онлайн-казино, слоти онлайн | Brand/home intent only; avoid repeating catalog copy. |
 | `/catalog` | слоти онлайн | каталог слотів, ігрові автомати, ігри | Primary non-brand landing page for Ukrainian slot discovery. |
 | `/live` | live casino / live games | live-ігри, live-казино | Keep distinct from slot catalogue intent. |
-| `/promotions` | promotions overview | акції, пропозиції | Publish only after legal approval of all offer terms. |
-| `/promotions/welcome-pack` | welcome offer | вітальний пакет | No benefit/value claims until verified and legally approved. |
-| `/promotions/city-vip` | VIP programme | VIP-програма | No eligibility or benefit claims until verified. |
+| `/promotions` | promotions overview | акції, пропозиції | Publish only with current offer terms and exact approved wording; legal approval is confirmed by the owner. |
+| `/promotions/welcome-pack` | welcome offer | вітальний пакет | No benefit/value claims until exact active terms and approved wording are verified. |
+| `/promotions/city-vip` | VIP programme | VIP-програма | No eligibility or benefit claims until exact programme terms are verified. |
 | `/promotions/lucky-season` | seasonal promotion | сезонна акція | Time-bound; remove or noindex when expired. |
-| `/tournaments` | tournaments | турніри | Publish only with verified rules, dates and eligibility. |
+| `/tournaments` | tournaments | турніри | Publish only with verified current rules, dates and eligibility. |
 | `/vip` | VIP information | VIP-клуб | Avoid duplicating the VIP promotion page. |
-| `/registration` | registration / account access | реєстрація | Transactional page; assess whether it belongs in the public sitemap after legal review. |
+| `/registration` | registration / account access | реєстрація | Transactional page; assess whether it belongs in the public sitemap based on its transactional intent. |
 
 ## Keyword handling
 
@@ -112,7 +112,7 @@ This corrects the earlier broad route audit: the actionable metadata gap is on t
 Current `apps/web/app/sitemap.ts` emits ten root URLs: `/`, `/catalog`, `/live`, `/promotions`, three promotion details, `/tournaments`, `/vip`, and `/registration`. `robots.ts` allows crawling of all of them; there is no route-specific robots exclusion.
 
 ### Registration URL
-`/registration` is included in the sitemap and is crawlable, but its page is primarily a conversion/authentication flow: it contains a registration panel, account-creation CTAs, and sales copy. Search visibility should be intentional rather than automatic. Recommended default: remove it from the XML sitemap and set route-level `noindex,follow` unless the owner explicitly wants a public informational landing page to rank. This does not block users or prevent internal navigation. Confirm the intended acquisition role before implementing.
+`/registration` is included in the sitemap and is crawlable, but its page is primarily a conversion/authentication flow: it contains a registration panel, account-creation CTAs, and sales copy. Search visibility should be intentional rather than automatic. Recommended default: remove it from the XML sitemap and set route-level `noindex,follow` unless the owner explicitly wants a public informational landing page to rank. This does not block users or prevent internal navigation. The isolated proposal in PR #18 implements noindex,follow and sitemap exclusion while preserving the registration flow; review the preview and confirm acquisition intent before merging.
 
 ### Locale duplication / localization readiness
 The locale segment layout applies `noindex,follow` to every `/[locale]/*` route. This is appropriate to retain for now: source inspection shows localized route implementations still contain Ukrainian hard-coded UI copy (for example, the English/Italian/Russian locale route components include Ukrainian headings and labels). The locale configuration lists `uk`, `en`, `ru`, and `it`, but the presence of message JSON files alone does not prove complete translated route content. Do not publish indexable alternate-language pages or hreflang annotations until route content, navigation, metadata, canonicals, and language declarations are genuinely localized and validated.
@@ -150,3 +150,12 @@ All metadata proposals use conservative copy and avoid unverified bonus values o
 - PR #20: typecheck and tournaments metadata test passed; web build still running.
 
 These are preview CI results only. No PR has been merged or deployed.
+
+
+## Owner clarification and latest CI status (2026-12-22)
+
+The owner explicitly confirmed that legal approval already exists. Treat legal approval as satisfied, not as an outstanding release blocker. This confirmation does not authorize inventing or extrapolating licence/operator identifiers, offer values, eligibility, payment claims, or regulatory wording; verify exact source details before publishing those specific facts.
+
+Latest Platform CI runs for Draft PRs #17–#20 all completed with the Lighthouse CI step failing. In all four runs, Lighthouse reported LCP above the configured 2.2 s maximum and the INP audit had zero runs in navigation mode. Typecheck, route metadata assertions, builds, route budgets and server startup passed where recorded in each PR's job steps. The CI gate remains red; do not merge or deploy these PRs and do not weaken LCP/INP thresholds. Next technical work is a real interaction-driven INP measurement and LCP remediation, not a metadata rollback.
+
+PR #18's registration noindex proposal is a search-intent decision, not a legal restriction. Keep it isolated until preview content and the intended acquisition role are reviewed. No changes in these PRs have been merged or deployed to production.
