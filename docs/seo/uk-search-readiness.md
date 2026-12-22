@@ -49,6 +49,20 @@ The current default-branch metadata advertises index/follow, while the separate 
 - Lighthouse CI has strict LCP/CLS/INP assertions. A previous run failed because the navigation-mode Lighthouse audit did not produce an INP audit; do not weaken the threshold to conceal this measurement gap.
 - Search Console authorization and a Vercel project link have not been verified in this workflow.
 
+## Performance evidence (2026-12-22)
+
+Lighthouse CI artifact from PR #14's Node 22 branch was inspected (three mobile runs per route). These are lab measurements, not field Core Web Vitals:
+
+| Route | LCP runs | Median LCP | Performance score |
+| --- | --- | ---: | ---: |
+| `/` | 3.305 / 3.648 / 3.516 s | 3.516 s | 0.72 / 0.89 / 0.90 |
+| `/catalog` | 2.739 / 2.713 / 2.779 s | 2.739 s | 0.96 |
+| `/live` | 2.797 / 2.802 / 2.786 s | 2.797 s | 0.96 |
+
+The LCP element on the homepage is the hero-slider image; the largest-contentful-paint breakdown attributes about 2.0–2.7 s to render delay. Catalog and Live LCP elements are their hero images, with about 1.0–1.8 s render delay. The tested build transfers roughly 1.02 MB on the homepage (44 image requests account for about 814 KB). These results exceed the 2.2 s LCP budget on all three routes and exceed the 350 KB total-byte warning.
+
+A proposed first-screen reveal optimization exists in draft PR #10, but its branch has not passed CI. Its navigation-mode Lighthouse run also failed to produce the INP audit, so INP is not measured by that run. Do not treat the PR as verified or lower the budgets; add a real interaction-based INP test and rerun all routes after changes.
+
 ## Acceptance criteria
 
 This document is planning only. No production code, robots policy, sitemap, brand claims, offer terms, user data, payments or game logic are changed by this change.
