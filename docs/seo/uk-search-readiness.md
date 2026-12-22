@@ -140,3 +140,13 @@ The following isolated Draft PRs have been opened from main; none is merged or d
 Route resolution confirms /bonuses redirects to /promotions, while /slots and /casino redirect to /catalog; these aliases should not be added to the sitemap. The three promotion detail URLs are handled by the existing dynamic /promotions/[slug] route.
 
 All metadata proposals use conservative copy and avoid unverified bonus values or VIP benefit claims. The registration change does not alter the registration flow or block internal navigation. Keep all PRs Draft until their complete CI runs and rendered preview metadata are reviewed. Production indexing, sitemap submission, merges and deployments remain unchanged.
+
+
+### CI update (2026-12-22)
+
+- PR #17: typecheck, metadata test, both builds, route budgets and server startup passed. Lighthouse CI failed: measured LCP reached 4.86–5.90 s on checked routes versus the 2.2 s gate; INP audit produced zero runs. Do not weaken either gate; track performance remediation separately.
+- PR #18: typecheck, registration indexing test, builds, route budgets and server startup passed; Lighthouse CI still running at last observation.
+- PR #19: typecheck passed; first metadata test run exposed an overly strict test assertion for a dynamically constructed canonical URL. The assertion was corrected to test the actual canonical template; rerun queued.
+- PR #20: typecheck and tournaments metadata test passed; web build still running.
+
+These are preview CI results only. No PR has been merged or deployed.
