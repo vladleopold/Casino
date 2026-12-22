@@ -105,3 +105,24 @@ The app has two route trees for the same public sections: root routes (for examp
 - The root routes remain the current sitemap targets. Route-specific metadata work should first target those root routes and preserve their existing URL structure. Do not remove the locale noindex policy or add locale URLs to the sitemap as an isolated change.
 
 This corrects the earlier broad route audit: the actionable metadata gap is on the root routes; the locale tree has an explicit noindex policy and a separate internationalization decision.
+
+
+## Sitemap and content-quality review (2026-12-22)
+
+Current `apps/web/app/sitemap.ts` emits ten root URLs: `/`, `/catalog`, `/live`, `/promotions`, three promotion details, `/tournaments`, `/vip`, and `/registration`. `robots.ts` allows crawling of all of them; there is no route-specific robots exclusion.
+
+### Registration URL
+`/registration` is included in the sitemap and is crawlable, but its page is primarily a conversion/authentication flow: it contains a registration panel, account-creation CTAs, and sales copy. Search visibility should be intentional rather than automatic. Recommended default: remove it from the XML sitemap and set route-level `noindex,follow` unless the owner explicitly wants a public informational landing page to rank. This does not block users or prevent internal navigation. Confirm the intended acquisition role before implementing.
+
+### Locale duplication / localization readiness
+The locale segment layout applies `noindex,follow` to every `/[locale]/*` route. This is appropriate to retain for now: source inspection shows localized route implementations still contain Ukrainian hard-coded UI copy (for example, the English/Italian/Russian locale route components include Ukrainian headings and labels). The locale configuration lists `uk`, `en`, `ru`, and `it`, but the presence of message JSON files alone does not prove complete translated route content. Do not publish indexable alternate-language pages or hreflang annotations until route content, navigation, metadata, canonicals, and language declarations are genuinely localized and validated.
+
+### Promotion claims requiring content review
+The current source contains concrete offer values and benefit language (including a welcome package amount and free-spin quantity), plus claims about VIP offers and personal bonuses. These should be treated as CMS/content claims, not verified facts. Keep them out of new SEO titles/descriptions and structured data until the exact active terms, eligibility, dates, and approved wording are checked against the approved offer terms. Expired or unavailable campaigns must not remain presented as current.
+
+### Technical implementation order
+1. Keep the existing root sitemap URL set unchanged until route intent is confirmed; do not add locale URLs.
+2. Decide whether `/registration` is an SEO landing page or a transactional endpoint; if transactional, remove it from sitemap and use route-level `noindex,follow`.
+3. Add route-specific metadata to the root `/live`, `/promotions`, and `/vip` pages, using conservative descriptions aligned with the rendered H1 and content.
+4. Add automated checks for sitemap membership, canonical URL, robots directives, and title/description. The repository currently has no obvious `*.test.*` / `*.spec.*` files in the web app tree, so first select or establish a supported test runner rather than assuming one exists.
+5. Keep the locale tree noindex until each language is fully translated and the URL strategy is approved.
