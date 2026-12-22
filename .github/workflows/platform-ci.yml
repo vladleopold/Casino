@@ -59,8 +59,15 @@ jobs:
           SITE_URL: http://127.0.0.1:3000
         run: node tests/performance-smoke.mjs
 
-      - name: Run Lighthouse CI
-        run: corepack pnpm dlx @lhci/cli@0.15.1 autorun --config=infra/ci/lighthouserc.json
+      - name: Collect Lighthouse reports
+        run: corepack pnpm dlx @lhci/cli@0.15.1 collect --config=infra/ci/lighthouserc.json
+
+      - name: Save Lighthouse reports before assertions
+        if: always()
+        run: corepack pnpm dlx @lhci/cli@0.15.1 upload --config=infra/ci/lighthouserc.json
+
+      - name: Assert Lighthouse budgets
+        run: corepack pnpm dlx @lhci/cli@0.15.1 assert --config=infra/ci/lighthouserc.json
 
       - name: Upload Lighthouse reports
         if: always()
@@ -68,5 +75,5 @@ jobs:
         with:
           name: lighthouse-reports-${{ github.run_number }}
           path: .lighthouseci/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
