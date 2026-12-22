@@ -49,7 +49,7 @@ test("homepage publishes SlotCity WebSite structured data", () => {
   assert.match(source, /"@type": "WebSite"/);
   assert.match(source, /name: "SlotCity"/);
   assert.match(source, /alternateName: \["Slot City", "Слот Сіті"\]/);
-  assert.match(source, /url: "https:\/\/web-iota-neon-58\.vercel\.app\/" /);
+  assert.ok(source.includes('url: "https://web-iota-neon-58.vercel.app/"'));
   assert.match(source, /type="application\/ld\+json"/);
   assert.match(source, /JSON\.stringify\(websiteStructuredData\)/);
 });
