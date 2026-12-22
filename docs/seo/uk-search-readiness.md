@@ -1,0 +1,54 @@
+# Ukrainian organic search readiness
+
+Status: internal planning document. This is not approval to publish or index the prototype.
+
+## Release gate
+
+The current default-branch metadata advertises index/follow, while the separate draft `prelaunch-demo-safety` branch sets global `noindex,nofollow` and neutral demo branding. These states must not be mixed. Until the owner confirms brand/operator rights and legal review is complete, keep production SEO publication and Search Console indexing requests blocked. Do not merge SEO metadata that could bypass the pre-launch safety decision.
+
+## Search-intent map
+
+| Page | Primary intent | Supporting language | Notes |
+| --- | --- | --- | --- |
+| `/` | SlotCity brand + online entertainment in Ukraine | онлайн-казино, слоти онлайн | Brand/home intent only; avoid repeating catalog copy. |
+| `/catalog` | слоти онлайн | каталог слотів, ігрові автомати, ігри | Primary non-brand landing page for Ukrainian slot discovery. |
+| `/live` | live casino / live games | live-ігри, live-казино | Keep distinct from slot catalogue intent. |
+| `/promotions` | promotions overview | акції, пропозиції | Publish only after legal approval of all offer terms. |
+| `/promotions/welcome-pack` | welcome offer | вітальний пакет | No benefit/value claims until verified and legally approved. |
+| `/promotions/city-vip` | VIP programme | VIP-програма | No eligibility or benefit claims until verified. |
+| `/promotions/lucky-season` | seasonal promotion | сезонна акція | Time-bound; remove or noindex when expired. |
+| `/tournaments` | tournaments | турніри | Publish only with verified rules, dates and eligibility. |
+| `/vip` | VIP information | VIP-клуб | Avoid duplicating the VIP promotion page. |
+| `/registration` | registration / account access | реєстрація | Transactional page; assess whether it belongs in the public sitemap after legal review. |
+
+## Keyword handling
+
+- Prioritize Ukrainian query forms: `слоти`, `слоти онлайн`, `каталог слотів`, `ігрові автомати`.
+- Treat Russian `слоты` and English `slots` as monitoring variants only. Do not create translated doorway pages or duplicate URL sets.
+- Assign one primary intent to each indexable URL. Do not force the exact same phrase into every title, H1 and description.
+- Do not add unsupported claims about licensing, payouts, odds, bonuses, safety, or availability.
+
+## Technical checks to complete after the release gate
+
+1. Confirm one canonical URL per public page and ensure sitemap URLs return indexable 200 responses.
+2. Verify robots.txt, page-level robots directives, canonical tags, and sitemap are mutually consistent.
+3. Check that only approved public pages appear in the sitemap; exclude login, account, operator, demo-game and other private/transactional paths as appropriate.
+4. Validate unique title, description and one clear H1 per indexable route.
+5. Validate Organization/WebSite structured data against confirmed legal brand/operator identity; remove unverified organization claims.
+6. Verify favicon and Open Graph image are crawlable and stable.
+7. Run mobile Lighthouse and fix the measured LCP element without weakening CI thresholds; measure INP with a real interaction/user-flow test rather than expecting a navigation-only audit to produce INP.
+8. Only after authorization: verify the exact Search Console property, submit sitemap once, then compare 28-day clicks, impressions, CTR and average position for the Ukrainian target terms.
+
+## Current repository observations (2026-12-22)
+
+- Default branch `main` currently sets root metadata robots to index/follow.
+- The draft `prelaunch-demo-safety` branch sets root metadata to noindex/nofollow and uses neutral demo identity. It is not merged.
+- Default-branch sitemap currently lists 10 routes: home, catalog, live, promotions, three promotion details, tournaments, VIP and registration.
+- `/slots` redirects to `/catalog`; keep it as a single canonical destination rather than creating another landing page.
+- The catalogue page already has Ukrainian-specific metadata and canonical `/catalog`.
+- Lighthouse CI has strict LCP/CLS/INP assertions. A previous run failed because the navigation-mode Lighthouse audit did not produce an INP audit; do not weaken the threshold to conceal this measurement gap.
+- Search Console authorization and a Vercel project link have not been verified in this workflow.
+
+## Acceptance criteria
+
+This document is planning only. No production code, robots policy, sitemap, brand claims, offer terms, user data, payments or game logic are changed by this change.
