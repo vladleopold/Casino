@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 
@@ -8,6 +9,15 @@ import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TrackedButton } from "../components/tracked-button";
 import { TrackedLink } from "../components/tracked-link";
+
+export const metadata: Metadata = {
+  title: "Реєстрація SlotCity",
+  description: "Створення облікового запису SlotCity. Для доступу до каталогу, live-розділу та інших можливостей перейдіть до відповідного розділу сайту.",
+  robots: {
+    index: false,
+    follow: true
+  }
+};
 
 const registrationSteps = [
   {

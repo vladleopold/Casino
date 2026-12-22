@@ -31,6 +31,9 @@ jobs:
       - name: Typecheck web
         run: corepack pnpm --filter web typecheck
 
+      - name: Test SEO registration indexing policy
+        run: node --test infra/tests/seo-registration-indexing.test.mjs
+
       - name: Build events
         run: corepack pnpm --filter events build
 
