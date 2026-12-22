@@ -92,3 +92,16 @@ Implementation notes:
 - `/promotions` must summarize only offers whose terms are current and approved. Expired campaign pages should be updated, redirected, or noindexed according to their actual status.
 - `/vip` must remain informational and distinct from `/promotions/city-vip`; avoid duplicating the same intent.
 - Add route metadata tests for title, description, canonical and robots output before production rollout.
+
+
+## Route-resolution and indexing findings (2026-12-22)
+
+The app has two route trees for the same public sections: root routes (for example `/live`) and locale routes under `/[locale]` (for example `/uk/live`). The root pages and locale pages are separate implementations, not a shared page module.
+
+- Root `/live`, `/promotions`, and `/vip` currently have no route-level metadata export and therefore inherit the generic root metadata.
+- `/[locale]/layout.tsx` currently sets `robots.index = false` and `follow = true`. This applies to every locale route, including `/uk/live`, `/uk/promotions`, and `/uk/vip`; adding titles alone will not make those routes indexable.
+- The sitemap lists root paths only. It does not list locale-prefixed routes.
+- The locale configuration currently declares `uk`, `en`, `ru`, and `it`, while the HTML root layout has `lang="uk"`. The canonical/hreflang and locale strategy must be made explicit before indexing locale-prefixed URLs.
+- The root routes remain the current sitemap targets. Route-specific metadata work should first target those root routes and preserve their existing URL structure. Do not remove the locale noindex policy or add locale URLs to the sitemap as an isolated change.
+
+This corrects the earlier broad route audit: the actionable metadata gap is on the root routes; the locale tree has an explicit noindex policy and a separate internationalization decision.
