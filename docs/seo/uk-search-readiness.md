@@ -49,6 +49,14 @@ The current default-branch metadata advertises index/follow, while the separate 
 - Lighthouse CI has strict LCP/CLS/INP assertions. A previous run failed because the navigation-mode Lighthouse audit did not produce an INP audit; do not weaken the threshold to conceal this measurement gap.
 - Search Console authorization and a Vercel project link have not been verified in this workflow.
 
+## Route metadata audit (default branch `main`, 2026-12-22)
+
+The source audit found route-level metadata on the homepage and `/catalog`, but no `metadata` or `generateMetadata` export in the current `/live`, `/promotions`, or `/vip` page modules. These routes therefore inherit the root title/description unless metadata is supplied by another parent segment. No other parent route metadata was found for these three paths in the inspected app tree. This is a likely uniqueness gap, not proof of the final rendered HTML; verify rendered metadata after a safe preview build.
+
+The existing open PR #3 contains route-specific metadata for `/live` and promotion detail pages, but it is behind `main` and changes homepage branding/structured data. Do not merge it wholesale: rebase/reconcile against the pre-launch safety decision and inspect every changed file first. The current `/promotions` overview and `/vip` route still need separately reviewed metadata proposals.
+
+The sitemap currently includes `/registration`. Before treating it as an organic landing page, decide whether it is intended to be publicly discoverable or should be excluded/noindexed as a transactional route. Do not change this policy without product/legal approval.
+
 ## Performance evidence (2026-12-22)
 
 Lighthouse CI artifact from PR #14's Node 22 branch was inspected (three mobile runs per route). These are lab measurements, not field Core Web Vitals:
