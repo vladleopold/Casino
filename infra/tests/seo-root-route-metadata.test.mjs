@@ -34,8 +34,10 @@ for (const route of routes) {
     const metadata = source.slice(start, end + 3);
 
     assert.ok(metadata.includes(`title: "${route.title}"`));
-    assert.ok(metadata.includes("description: "));
-    assert.ok(metadata.includes(route.description));
+    const description = metadata.match(/description: "([^"]+)"/)?.[1];
+    assert.ok(description, "description must be a string");
+    assert.ok(description.length >= 50 && description.length <= 160, "description must be 50–160 characters");
+    assert.ok(description.includes(route.description));
     assert.ok(metadata.includes(`canonical: "${route.canonical}"`));
     assert.ok(metadata.includes("openGraph: {"));
     assert.ok(metadata.includes(`url: "${route.canonical}"`));
