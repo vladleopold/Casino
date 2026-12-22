@@ -15,7 +15,7 @@ import { SideRail } from "./components/side-rail";
 import { TopIconCarousel } from "./components/top-icon-carousel";
 
 export const metadata: Metadata = {
-  title: "Онлайн-казино та слоти в Україні",
+  title: "SlotCity — онлайн-казино та слоти в Україні",
   description:
     "SlotCity — каталог слотів, ігрових автоматів, live-ігор та тематичних добірок. Ознайомтеся з правилами й інформацією про відповідальну гру. 21+.",
   alternates: {
