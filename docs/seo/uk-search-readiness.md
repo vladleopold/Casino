@@ -126,3 +126,17 @@ The current source contains concrete offer values and benefit language (includin
 3. Add route-specific metadata to the root `/live`, `/promotions`, and `/vip` pages, using conservative descriptions aligned with the rendered H1 and content.
 4. Add automated checks for sitemap membership, canonical URL, robots directives, and title/description. The repository currently has no obvious `*.test.*` / `*.spec.*` files in the web app tree, so first select or establish a supported test runner rather than assuming one exists.
 5. Keep the locale tree noindex until each language is fully translated and the URL strategy is approved.
+
+
+## Draft implementation status (2026-12-22)
+
+The following isolated Draft PRs have been opened from main; none is merged or deployed:
+
+- PR #17 adds title, description, canonical and Open Graph metadata for root /live, /promotions, and /vip, with Node built-in metadata assertions. Typecheck, metadata tests, build, route budgets and production-server startup passed in its CI run; Lighthouse CI is still running.
+- PR #18 sets root /registration to noindex,follow, removes it from the sitemap, and adds regression tests. Typecheck and its indexing-policy test passed; the build was still running at the last check.
+- PR #19 adds unique metadata for /promotions/welcome-pack, /promotions/city-vip, and /promotions/lucky-season; unknown slugs receive noindex,follow. CI has not yet been observed.
+- PR #20 adds route metadata for /tournaments, which is already a public sitemap landing page. CI has not yet been observed.
+
+Route resolution confirms /bonuses redirects to /promotions, while /slots and /casino redirect to /catalog; these aliases should not be added to the sitemap. The three promotion detail URLs are handled by the existing dynamic /promotions/[slug] route.
+
+All metadata proposals use conservative copy and avoid unverified bonus values or VIP benefit claims. The registration change does not alter the registration flow or block internal navigation. Keep all PRs Draft until their complete CI runs and rendered preview metadata are reviewed. Production indexing, sitemap submission, merges and deployments remain unchanged.
