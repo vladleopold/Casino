@@ -38,15 +38,11 @@ export function LayoutShell({
         />
       </Suspense>
       <div className="slotcity-layout-shell">
-        <Suspense fallback={null}>
-          <Header
-            onMenuClick={() => setIsSidebarOpen(true)}
-            route={route}
-          />
-        </Suspense>
-        <Suspense fallback={null}>
-          <SiteSectionNav route={route} />
-        </Suspense>
+        <Header
+          onMenuClick={() => setIsSidebarOpen(true)}
+          route={route}
+        />
+        <SiteSectionNav route={route} />
         <DomInspector />
         {children}
       </div>

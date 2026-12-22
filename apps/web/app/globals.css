@@ -2518,6 +2518,7 @@ a {
   }
 
   .slotcity-hero-slider-mobile-kicker {
+    min-width: 130px;
     min-height: 22px;
     padding: 0 8px;
     border-radius: 999px;
@@ -2530,6 +2531,8 @@ a {
   }
 
   .slotcity-hero-slider-mobile-title {
+    width: min(100%, 320px);
+    min-height: 2.4em;
     max-width: 13ch;
     color: #f8fafc;
     font-size: clamp(1.8rem, 8vw, 2.45rem);
@@ -5360,7 +5363,7 @@ a {
     background:
       linear-gradient(90deg, rgba(8, 11, 14, 0.94) 0%, rgba(11, 17, 22, 0.86) 58%, rgba(11, 17, 22, 0.22) 100%),
       radial-gradient(circle at 18% 24%, rgba(34, 197, 93, 0.24), transparent 38%),
-      url("/slotcity/assets/promos/welcome_pack.png") right -24px center / 44% auto no-repeat,
+      url("/slotcity/assets/promos/welcome_pack.webp") right -24px center / 44% auto no-repeat,
       #0b0d11;
   }
 
@@ -6715,6 +6718,30 @@ a {
   
   .slotcity-monthly-top-featured-content p {
     font-size: 0.95rem;
+  }
+}
+
+/* Lightweight viewport reveal: avoids shipping a full animation runtime to every route. */
+.slotcity-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 550ms ease-out,
+    transform 550ms ease-out;
+  transition-delay: var(--slotcity-reveal-delay, 0s);
+}
+
+.slotcity-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slotcity-reveal,
+  .slotcity-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { TrackedLink } from "./tracked-link";
 import { useSlotcityAccount } from "./account-context";
 
@@ -50,7 +51,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
           >
             <span>✕</span>
           </button>
-          <img src="/slotcity/brand/logo.png" alt="SlotCity" className="slotcity-sidebar-logo" />
+          <Image src="/slotcity/brand/logo.webp" alt="SlotCity" width={440} height={134} sizes="(max-width: 640px) 82px, 104px" className="slotcity-sidebar-logo" />
           {isAuthenticated ? (
             <div className="slotcity-sidebar-user-id">
               <span>ID: {account?.userId}</span>

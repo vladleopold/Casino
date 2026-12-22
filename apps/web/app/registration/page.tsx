@@ -63,6 +63,7 @@ export default function RegistrationPage() {
               alt="SlotCity registration bonus"
               fill
               priority
+              fetchPriority="high"
               sizes="(max-width: 1024px) 100vw, 620px"
               className="slotcity-hero-image"
             />

@@ -95,6 +95,7 @@ export default async function PromotionDetailPage({ params }: { params: Promise<
               alt={page.title}
               fill
               priority
+              fetchPriority="high"
               sizes="(max-width: 1024px) 100vw, 620px"
               className="slotcity-hero-image"
             />

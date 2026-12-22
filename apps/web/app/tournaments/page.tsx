@@ -21,7 +21,7 @@ export default async function TournamentsPage() {
         <Reveal className="slotcity-promo-strip" delay={0.02}>
           {routeContent.heroPromos.map((promo) => (
             <TrackedLink key={promo.id} href={promo.href} className="slotcity-promo-card" event="banner_clicked" payload={{ bannerId: promo.id }}>
-              <Image src={promo.image} alt={promo.title} fill sizes="(max-width: 920px) 100vw, 380px" className="slotcity-promo-card-image" />
+              <Image src={promo.image} alt={promo.title} fill sizes="(max-width: 920px) 33vw, 380px" className="slotcity-promo-card-image" />
               <div className="slotcity-promo-card-overlay" />
               <div className="slotcity-promo-card-content">
                 <span>{promo.kicker}</span>
@@ -33,7 +33,7 @@ export default async function TournamentsPage() {
 
         <section className="slotcity-hero-grid slotcity-route-hero-grid">
           <Reveal className="slotcity-hero-card slotcity-hero-card-primary" data-block-id="tournaments-hero">
-            <Image src={routeContent.hero.image} alt={routeContent.hero.title} fill priority sizes="(max-width: 1024px) 100vw, 760px" className="slotcity-hero-image" />
+            <Image src={routeContent.hero.image} alt={routeContent.hero.title} fill priority fetchPriority="high" sizes="(max-width: 1024px) 100vw, 760px" className="slotcity-hero-image"  />
             <div className="slotcity-hero-overlay" />
             <div className="slotcity-hero-copy">
               <span className="slotcity-section-kicker">{routeContent.hero.kicker}</span>

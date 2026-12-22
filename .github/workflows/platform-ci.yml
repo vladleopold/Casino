@@ -47,5 +47,17 @@ jobs:
       - name: Wait for web server
         run: corepack pnpm dlx wait-on@8.0.1 http://127.0.0.1:3000
 
+      - name: Install isolated Playwright
+        run: npm install --prefix /tmp/perf-playwright --no-save --package-lock=false playwright@1.57.0
+
+      - name: Install Chromium
+        run: /tmp/perf-playwright/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Verify browser interactions and image loading hints
+        env:
+          NODE_PATH: /tmp/perf-playwright/node_modules
+          SITE_URL: http://127.0.0.1:3000
+        run: node tests/performance-smoke.mjs
+
       - name: Run Lighthouse CI
         run: corepack pnpm dlx @lhci/cli@0.15.1 autorun --config=infra/ci/lighthouserc.json

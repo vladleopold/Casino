@@ -53,7 +53,8 @@ export function PromotionSlider({ slides }: { slides: PromoSliderSlideContent[] 
                 src={slide.image}
                 alt={slide.title}
                 fill
-                priority
+                loading="lazy"
+                sizes="(max-width: 768px) 100vw, 1100px"
                 className="slotcity-promo-image"
               />
               <div className="slotcity-promo-overlay" />

@@ -152,7 +152,7 @@ const sharedPromotionSliderSlides = [
     kicker: "ВІТАЛЬНИЙ ПАКЕТ",
     title: "500 000 ₴ + 700 ФС",
     body: "Розпочни гру з максимальним бонусом на перші сім депозитів.",
-    image: "/slotcity/assets/promos/welcome_pack.png",
+    image: "/slotcity/assets/promos/welcome_pack.webp",
     href: "/promotions/welcome-pack",
     color: "#FFD15A",
     ctaLabel: "Детальніше"
@@ -162,7 +162,7 @@ const sharedPromotionSliderSlides = [
     kicker: "БОНУСНА МАШИНА",
     title: "ГРОШІ ТА ФРІСПІНИ",
     body: "Робіть депозити та забирайте гарантовані призи кожні 7 поповнень.",
-    image: "/slotcity/assets/promos/bonus_machine.png",
+    image: "/slotcity/assets/promos/bonus_machine.webp",
     href: "/promotions",
     color: "#4ADE80",
     ctaLabel: "Детальніше"
@@ -172,7 +172,7 @@ const sharedPromotionSliderSlides = [
     kicker: "КОЛЕСО ФОРТУНИ",
     title: "БЕЗДЕП З ДЖЕКПОТОМ",
     body: "Крути колесо та вигравай реальні кошти або джекпот без вейджера.",
-    image: "/slotcity/assets/promos/wheel_of_fortune.png",
+    image: "/slotcity/assets/promos/wheel_of_fortune.webp",
     href: "/promotions",
     color: "#60A5FA",
     ctaLabel: "Детальніше"
@@ -182,7 +182,7 @@ const sharedPromotionSliderSlides = [
     kicker: "CITY VIP",
     title: "ЕКСКЛЮЗИВНИЙ СЕРВІС",
     body: "Отримуй вищі кешбеки, персональні бонуси та пріоритетні виплати.",
-    image: "/slotcity/assets/promos/city_vip.png",
+    image: "/slotcity/assets/promos/city_vip.webp",
     href: "/vip",
     color: "#C084FC",
     ctaLabel: "Детальніше"
