@@ -159,3 +159,10 @@ The owner explicitly confirmed that legal approval already exists. Treat legal a
 Latest Platform CI runs for Draft PRs #17–#20 all completed with the Lighthouse CI step failing. In all four runs, Lighthouse reported LCP above the configured 2.2 s maximum and the INP audit had zero runs in navigation mode. Typecheck, route metadata assertions, builds, route budgets and server startup passed where recorded in each PR's job steps. The CI gate remains red; do not merge or deploy these PRs and do not weaken LCP/INP thresholds. Next technical work is a real interaction-driven INP measurement and LCP remediation, not a metadata rollback.
 
 PR #18's registration noindex proposal is a search-intent decision, not a legal restriction. Keep it isolated until preview content and the intended acquisition role are reviewed. No changes in these PRs have been merged or deployed to production.
+
+
+### CI refresh and performance work (2026-12-22, latest check)
+
+A later check confirmed that Platform CI runs for PRs #17, #18, #19 and #20 all completed and all failed at the Lighthouse CI step. The Lighthouse job reached all three routes and completed all nine navigation runs. LCP failed the unchanged 2.2 s gate on all three routes; INP reported zero audit runs in navigation mode. Transfer-size warnings were also recorded: approximately 1.71 MB on /, 869 KB on /catalog and 681 KB on /live. The route-budget script still passed. Treat zero INP runs as a measurement gap, not evidence that measured INP exceeded 200 ms.
+
+PR #21 is a separate Draft performance change. It adds a Node built-in regression test and changes the hero backdrop so only slide 1 is eager/high priority; later active slides use lazy loading. The duplicate art-card remains non-priority. The PR is not merged or deployed. No successful CI run has yet been observed for PR #21, so the test and performance effect remain unverified. Keep the Lighthouse limits unchanged and do not describe this isolated priority adjustment as a proven LCP fix.
