@@ -7,7 +7,7 @@ const source = readFileSync("apps/web/app/promotions/[slug]/page.tsx", "utf8");
 test("promotion detail pages define unique canonical SEO metadata", () => {
   for (const slug of ["welcome-pack", "city-vip", "lucky-season"]) {
     assert.ok(source.includes(`"${slug}": {`), `missing SEO entry for ${slug}`);
-    assert.ok(source.includes(`canonical: \`/promotions/${slug}\``), `missing canonical for ${slug}`);
+    assert.ok(source.includes("const canonical = `/promotions/${slug}`;"), "canonical URL must be derived from the validated slug");
   }
 
   assert.match(source, /export async function generateMetadata/);
