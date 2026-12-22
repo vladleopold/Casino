@@ -1,10 +1,10 @@
 # Ukrainian organic search readiness
 
-Status: internal planning document. This is not approval to publish or index the prototype.
+Status: internal SEO implementation plan. The owner has confirmed that legal approval is in place; legal approval is no longer treated as an outstanding blocker. Before publishing any specific licence, operator, offer, payment, or regulatory statement, verify its exact approved wording and supporting details.
 
-## Release gate
+## Release and indexing alignment
 
-The current default-branch metadata advertises index/follow, while the separate draft `prelaunch-demo-safety` branch sets global `noindex,nofollow` and neutral demo branding. These states must not be mixed. Until the owner confirms brand/operator rights and legal review is complete, keep production SEO publication and Search Console indexing requests blocked. Do not merge SEO metadata that could bypass the pre-launch safety decision.
+The default branch currently advertises index/follow, while the separate draft `prelaunch-demo-safety` branch sets global `noindex,nofollow` and neutral demo branding. These conflicting states must be reconciled before release. The owner-confirmed legal approval does not by itself establish that either branch's technical state is production-ready. Review PR #6 against the approved operating model, confirm the intended production identity and indexing policy, then align metadata, robots directives and sitemap in one tested change. Do not merge conflicting noindex/demo protections or enable indexing by changing only one layer.
 
 ## Search-intent map
 
@@ -74,3 +74,21 @@ A proposed first-screen reveal optimization exists in draft PR #10, but its bran
 ## Acceptance criteria
 
 This document is planning only. No production code, robots policy, sitemap, brand claims, offer terms, user data, payments or game logic are changed by this change.
+
+## Proposed route metadata (Ukrainian)
+
+Draft copy for review; it deliberately avoids unverified commercial or legal claims. Keep titles distinct and descriptions aligned with the actual visible page content.
+
+| Route | Proposed title | Proposed description |
+| --- | --- | --- |
+| `/live` | `Live-казино онлайн — live-ігри | SlotCity` | `Перегляньте розділ live-ігор SlotCity: формат live-казино та доступні ігри в одному місці.` |
+| `/promotions` | `Акції та пропозиції — SlotCity` | `Ознайомтеся з актуальними акціями SlotCity та перевірте умови кожної пропозиції перед участю.` |
+| `/vip` | `VIP-клуб — інформація для гравців | SlotCity` | `Дізнайтеся про VIP-розділ SlotCity та доступну інформацію щодо програми.` |
+
+Implementation notes:
+- Set an absolute canonical URL for each route using the configured production origin; do not derive canonical URLs from preview hosts.
+- Add Open Graph title/description and a stable, crawlable image only where an approved asset exists.
+- Ensure each title/description matches the rendered H1 and page content; do not imply live availability, guaranteed benefits, eligibility, or specific offer value unless verified.
+- `/promotions` must summarize only offers whose terms are current and approved. Expired campaign pages should be updated, redirected, or noindexed according to their actual status.
+- `/vip` must remain informational and distinct from `/promotions/city-vip`; avoid duplicating the same intent.
+- Add route metadata tests for title, description, canonical and robots output before production rollout.
