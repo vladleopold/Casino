@@ -1,4 +1,4 @@
-import type { Route } from "next";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 
 import { getTournamentsRouteContent } from "@slotcity/cms-sdk";
@@ -8,6 +8,20 @@ import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TrackedGameCard } from "../components/tracked-game-card";
 import { TrackedLink } from "../components/tracked-link";
+
+export const metadata: Metadata = {
+  title: "Турніри SlotCity",
+  description: "Перегляньте турнірний розділ SlotCity, доступні ігрові добірки та інформацію про кампанії. Перевіряйте актуальні умови участі. 21+.",
+  alternates: {
+    canonical: "/tournaments"
+  },
+  openGraph: {
+    title: "Турніри SlotCity — ігрові добірки та кампанії",
+    description: "Перегляньте турнірний розділ SlotCity, доступні ігрові добірки та інформацію про кампанії. Перевіряйте актуальні умови участі. 21+.",
+    url: "/tournaments",
+    type: "website"
+  }
+};
 
 export default async function TournamentsPage() {
   const routeContent = await getTournamentsRouteContent();
