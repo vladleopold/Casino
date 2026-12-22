@@ -43,3 +43,13 @@ for (const route of routes) {
     assert.ok(metadata.includes(`url: "${route.canonical}"`));
   });
 }
+
+test("homepage publishes SlotCity WebSite structured data", () => {
+  const source = readFileSync("apps/web/app/page.tsx", "utf8");
+  assert.match(source, /"@type": "WebSite"/);
+  assert.match(source, /name: "SlotCity"/);
+  assert.match(source, /alternateName: \["Slot City", "Слот Сіті"\]/);
+  assert.match(source, /url: "https:\/\/web-iota-neon-58\.vercel\.app\/" /);
+  assert.match(source, /type="application\/ld\+json"/);
+  assert.match(source, /JSON\.stringify\(websiteStructuredData\)/);
+});
