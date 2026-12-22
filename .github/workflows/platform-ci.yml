@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: corepack pnpm install --frozen-lockfile
 
+      - name: Test hero image loading priority
+        run: node --test infra/tests/hero-image-priority.test.mjs
+
       - name: Typecheck web
         run: corepack pnpm --filter web typecheck
 
