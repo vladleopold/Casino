@@ -42,7 +42,7 @@ jobs:
 
       - name: Start production web server
         env:
-          NEXTAUTH_SECRET: ci-only-test-secret-do-not-use-in-production
+          AUTH_SECRET: ci-only-test-secret-do-not-use-in-production
           NEXTAUTH_URL: http://127.0.0.1:3000
         run: |
           nohup corepack pnpm --filter web start > /tmp/slotcity-web.log 2>&1 &
