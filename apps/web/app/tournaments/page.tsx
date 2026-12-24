@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "Турніри SlotCity — ігрові змагання та добірки",
+  description: "Переглядайте турнірні пропозиції SlotCity, ігри в тематичних добірках та інформацію про механіки участі. Відповідальна гра. 21+.",
+  alternates: { canonical: "/tournaments" },
+  openGraph: {
+    title: "Турніри SlotCity — ігрові змагання та добірки",
+    description: "Переглядайте турнірні пропозиції SlotCity, ігри в тематичних добірках та інформацію про механіки участі. Відповідальна гра. 21+.",
+    url: "/tournaments",
+    type: "website"
+  }
+};
 
 import { getTournamentsRouteContent } from "@slotcity/cms-sdk";
 import { LayoutShell } from "../components/layout-shell";
