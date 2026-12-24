@@ -63,6 +63,7 @@ jobs:
         run: node tests/performance-smoke.mjs
 
       - name: Collect Lighthouse reports
+        if: always()
         run: corepack pnpm dlx @lhci/cli@0.15.1 collect --config=infra/ci/lighthouserc.json
 
       - name: Print Lighthouse LCP diagnostics
@@ -86,6 +87,10 @@ jobs:
             'network-requests',
             'unused-javascript'
           ];
+          if (!fs.existsSync(root)) {
+            console.log('No Lighthouse reports were produced; browser smoke checks may have failed before collection.');
+            process.exit(0);
+          }
           for (const file of fs.readdirSync(root).filter((name) => name.endsWith('.json'))) {
             let report;
             try { report = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')); } catch { continue; }
