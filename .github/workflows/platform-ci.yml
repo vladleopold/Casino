@@ -65,6 +65,35 @@ jobs:
       - name: Collect Lighthouse reports
         run: corepack pnpm dlx @lhci/cli@0.15.1 collect --config=infra/ci/lighthouserc.json
 
+      - name: Print Lighthouse LCP diagnostics
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const root = '.lighthouseci';
+          const wanted = [
+            'largest-contentful-paint',
+            'largest-contentful-paint-element',
+            'largest-contentful-paint-phase',
+            'render-blocking-resources',
+            'bootup-time',
+            'mainthread-work-breakdown',
+            'network-requests',
+            'unused-javascript'
+          ];
+          for (const file of fs.readdirSync(root).filter((name) => name.endsWith('.json'))) {
+            let report;
+            try { report = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')); } catch { continue; }
+            if (!report.audits) continue;
+            const selected = Object.fromEntries(wanted.filter((id) => report.audits[id]).map((id) => {
+              const audit = report.audits[id];
+              return [id, { score: audit.score, numericValue: audit.numericValue, displayValue: audit.displayValue, details: audit.details?.items?.slice?.(0, 8) }];
+            }));
+            console.log(JSON.stringify({ requestedUrl: report.requestedUrl, finalUrl: report.finalUrl, diagnostics: selected }));
+          }
+          NODE
+
       - name: Save Lighthouse reports before assertions
         if: always()
         run: corepack pnpm dlx @lhci/cli@0.15.1 upload --config=infra/ci/lighthouserc.json
