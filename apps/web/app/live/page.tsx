@@ -3,18 +3,6 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Live casino онлайн — ігри з дилерами | SlotCity",
-  description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
-  alternates: { canonical: "/live" },
-  openGraph: {
-    title: "Live casino онлайн — ігри з дилерами | SlotCity",
-    description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
-    url: "/live",
-    type: "website"
-  }
-};
-
 import { getLivePageData, getLiveRouteContent } from "@slotcity/cms-sdk";
 import { Reveal } from "../components/reveal";
 import { TrackedGameCard } from "../components/tracked-game-card";
@@ -24,6 +12,18 @@ import { LayoutShell } from "../components/layout-shell";
 import { MobileDock } from "../components/mobile-dock";
 import { SideRail } from "../components/side-rail";
 import { SiteFooter } from "../components/site-footer";
+
+export const metadata: Metadata = {
+  title: "Live casino онлайн — ігри з дилерами",
+  description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
+  alternates: { canonical: "/live" },
+  openGraph: {
+    title: "Live casino онлайн — ігри з дилерами | SlotCity",
+    description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
+    url: "/live",
+    type: "website"
+  }
+};
 
 const sideRailItems = [
   { id: "lobby", label: "Lobby", short: "L" },
@@ -77,7 +77,6 @@ export default async function LivePage() {
                   : "/live"
         }))}
       />
-
 
       <Reveal
         className="slotcity-promo-strip"
