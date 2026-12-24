@@ -27,6 +27,7 @@ export function GameLauncher({
   const { isAuthenticated, trackGameLaunch } = useSlotcityAccount();
   const launcherRef = useRef<HTMLElement>(null);
   const [isDemoLoaded, setIsDemoLoaded] = useState(false);
+  const [isDemoRequested, setIsDemoRequested] = useState(false);
   const [hasAutoExpanded, setHasAutoExpanded] = useState(false);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [resolvedDemoSourceUrl, setResolvedDemoSourceUrl] = useState(launch.demoSourceUrl);
@@ -173,12 +174,12 @@ export function GameLauncher({
         />
       ) : null}
       <div className="slotcity-game-launcher-surface">
-        {canEmbedDemo ? (
+        {canEmbedDemo && isDemoRequested ? (
           <div className="slotcity-game-launcher-embed">
             <iframe
               src={demoEmbedSrc}
               title={`${title} demo`}
-              loading="lazy"
+              loading="eager"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
               className="slotcity-game-launcher-embed-frame is-demo"
@@ -210,6 +211,23 @@ export function GameLauncher({
                       : "Підключіть demo URL або real-money launcher у Directus, і ця зона почне відкривати гру прямо на сторінці."}
               </p>
             </div>
+            {canEmbedDemo ? (
+              <TrackedButton
+                className="slotcity-cta slotcity-cta-primary"
+                onClick={() => setIsDemoRequested(true)}
+                event="cta_clicked"
+                payload={{
+                  properties: {
+                    route: "game",
+                    placement: "game_launcher_load_demo",
+                    slug,
+                    label: "load_demo"
+                  }
+                }}
+              >
+                Завантажити демо
+              </TrackedButton>
+            ) : null}
           </div>
         )}
       </div>
