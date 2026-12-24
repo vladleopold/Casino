@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "Акції та бонусні пропозиції SlotCity",
+  description: "Переглядайте акції SlotCity, вітальні пропозиції та сезонні добірки. Перевіряйте умови кожної пропозиції перед участю. Відповідальна гра. 21+.",
+  alternates: { canonical: "/promotions" },
+  openGraph: {
+    title: "Акції та бонусні пропозиції SlotCity",
+    description: "Переглядайте акції SlotCity, вітальні пропозиції та сезонні добірки. Перевіряйте умови кожної пропозиції перед участю. Відповідальна гра. 21+.",
+    url: "/promotions",
+    type: "website"
+  }
+};
 
 import { getPromotionsRouteContent } from "@slotcity/cms-sdk";
 import { LayoutShell } from "../components/layout-shell";
