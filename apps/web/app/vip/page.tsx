@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "SlotCity VIP — преміальні ігри та live-зали",
+  description: "Ознайомтеся з VIP-розділом SlotCity: добірками слотів, live-залами та описом доступних привілеїв. Умови уточнюйте на сайті. 21+.",
+  alternates: { canonical: "/vip" },
+  openGraph: {
+    title: "SlotCity VIP — преміальні ігри та live-зали",
+    description: "Ознайомтеся з VIP-розділом SlotCity: добірками слотів, live-залами та описом доступних привілеїв. Умови уточнюйте на сайті. 21+.",
+    url: "/vip",
+    type: "website"
+  }
+};
 
 import { getVipRouteContent } from "@slotcity/cms-sdk";
 import { LayoutShell } from "../components/layout-shell";
