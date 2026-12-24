@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
 
@@ -8,6 +9,13 @@ import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TrackedGameCard } from "../components/tracked-game-card";
 import { TrackedLink } from "../components/tracked-link";
+
+export const metadata: Metadata = {
+  title: "SlotCity VIP — преміум-ігри та live-зали",
+  description:
+    "Досліджуйте VIP-напрям SlotCity: добірки слотів, live-зали та преміальні ігрові формати. Перегляньте інформацію про доступні пропозиції. 21+.",
+  alternates: { canonical: "/vip" }
+};
 
 export default async function VipPage() {
   const routeContent = await getVipRouteContent();
