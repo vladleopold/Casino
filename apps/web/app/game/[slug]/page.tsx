@@ -30,12 +30,23 @@ export async function generateMetadata({
     return {};
   }
 
+  const variant = slug.startsWith("bonus-")
+    ? "Бонусна версія"
+    : slug.endsWith("-home")
+      ? "Основна версія"
+      : "";
+  const title = `${page.title}${variant ? ` — ${variant}` : ""}`;
+  const description = page.description.trim().length >= 70
+    ? page.description.trim().slice(0, 160)
+    : `${page.name} — сторінка гри SlotCity: тип гри${page.provider ? ` та провайдер ${page.provider}` : ""}. Ознайомтеся з інформацією. Відповідальна гра. 21+.`.slice(0, 160);
+
   return {
-    title: page.title,
-    description: page.description,
+    title,
+    description,
+    alternates: { canonical: `/game/${slug}` },
     openGraph: {
-      title: page.title,
-      description: page.description,
+      title,
+      description,
       images: page.heroImage ? [{ url: page.heroImage }] : undefined
     }
   };
