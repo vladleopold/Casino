@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
 
@@ -8,6 +9,13 @@ import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TrackedGameCard } from "../components/tracked-game-card";
 import { TrackedLink } from "../components/tracked-link";
+
+export const metadata: Metadata = {
+  title: "Акції та бонуси SlotCity — актуальні пропозиції",
+  description:
+    "Перегляньте акції SlotCity: вітальні пропозиції, сезонні кампанії та VIP-переваги. Перед участю ознайомтеся з повними умовами. Відповідальна гра. 21+.",
+  alternates: { canonical: "/promotions" }
+};
 
 export default async function PromotionsPage() {
   const routeContent = await getPromotionsRouteContent();
