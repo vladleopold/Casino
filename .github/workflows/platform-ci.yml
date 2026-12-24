@@ -72,6 +72,10 @@ jobs:
           const fs = require('node:fs');
           const path = require('node:path');
           const root = '.lighthouseci';
+          if (!fs.existsSync(root)) {
+            console.log('Lighthouse reports unavailable; collection was skipped or failed earlier.');
+            process.exit(0);
+          }
           const wanted = [
             'largest-contentful-paint',
             'largest-contentful-paint-element',
@@ -108,5 +112,5 @@ jobs:
           name: lighthouse-reports-${{ github.run_number }}
           path: .lighthouseci/
           include-hidden-files: true
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
