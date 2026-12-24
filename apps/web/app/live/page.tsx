@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,13 +11,6 @@ import { LayoutShell } from "../components/layout-shell";
 import { MobileDock } from "../components/mobile-dock";
 import { SideRail } from "../components/side-rail";
 import { SiteFooter } from "../components/site-footer";
-
-export const metadata: Metadata = {
-  title: "Live casino онлайн — столи, рулетка та live-шоу",
-  description:
-    "Відкривайте live casino SlotCity: живі столи, рулетка, шоу та добірки ігор. Перегляньте доступні формати й провайдерів. Відповідальна гра. 21+.",
-  alternates: { canonical: "/live" }
-};
 
 const sideRailItems = [
   { id: "lobby", label: "Lobby", short: "L" },
@@ -76,7 +68,6 @@ export default async function LivePage() {
 
       <Reveal
         className="slotcity-promo-strip"
-        initialVisible
         delay={0.02}
         trackView={{
           event: "banner_impression",
@@ -106,7 +97,7 @@ export default async function LivePage() {
               src={promo.image}
               alt={promo.title}
               fill
-              sizes="(max-width: 920px) 33vw, 380px"
+              sizes="(max-width: 920px) 100vw, 380px"
               className="slotcity-promo-card-image"
             />
             <div className="slotcity-promo-card-overlay" />
@@ -119,13 +110,12 @@ export default async function LivePage() {
       </Reveal>
 
       <section className="slotcity-hero-grid slotcity-live-hero-grid">
-        <Reveal className="slotcity-hero-card slotcity-hero-card-primary" initialVisible>
+        <Reveal className="slotcity-hero-card slotcity-hero-card-primary">
           <Image
             src="/slotcity/assets/promos/city-vip-slider.webp"
             alt="Live casino hero"
             fill
             priority
-            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
