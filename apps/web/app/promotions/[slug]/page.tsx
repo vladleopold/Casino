@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -54,6 +55,29 @@ const promoPages: Record<string, PromoPage> = {
     secondaryLabel: "Усі акції"
   }
 };
+
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const page = promoPages[slug];
+
+  if (!page) {
+    return {};
+  }
+
+  const title = `${page.kicker} — ${page.title} | SlotCity`;
+  const description = `${page.body} Відповідальна гра. 21+.`.slice(0, 160);
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/promotions/${slug}` },
+    openGraph: { title, description }
+  };
+}
 
 export default async function PromotionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
