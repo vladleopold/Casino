@@ -5,7 +5,9 @@ const { chromium } = require("playwright");
 
 const siteUrl = process.env.SITE_URL ?? "https://web-iota-neon-58.vercel.app";
 const origin = new URL(siteUrl).origin;
-const routes = ["/", "/catalog", "/live"];
+const routes = ["/", "/catalog", "/live", "/promotions", "/promotions/city-vip", "/game/bonus-sweet-bonanza", "/game/sweet-bonanza-home"];
+const seoTitles = new Set();
+const seoDescriptions = new Set();
 const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.CHROME_EXECUTABLE_PATH || undefined
@@ -59,6 +61,18 @@ try {
       }
     }
     await page.locator("main").first().waitFor({ state: "visible" });
+    const metadata = await page.evaluate(() => ({
+      title: document.title.trim(),
+      description: document.querySelector('meta[name="description"]')?.getAttribute("content")?.trim() || ""
+    }));
+    if (!metadata.title) throw new Error(`${route} is missing a document title`);
+    if (metadata.description.length < 70 || metadata.description.length > 160) {
+      throw new Error(`${route} meta description length is ${metadata.description.length}; expected 70–160 characters`);
+    }
+    if (seoTitles.has(metadata.title)) throw new Error(`${route} has duplicate title: ${metadata.title}`);
+    if (seoDescriptions.has(metadata.description)) throw new Error(`${route} has duplicate meta description`);
+    seoTitles.add(metadata.title);
+    seoDescriptions.add(metadata.description);
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1500);
     if (prefetchRequests.length > 0) {
