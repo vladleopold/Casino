@@ -2,8 +2,16 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 
+import { LayoutShell } from "../components/layout-shell";
+import { MobileDock } from "../components/mobile-dock";
+import { RegistrationAuthPanel } from "../components/registration-auth-panel";
+import { Reveal } from "../components/reveal";
+import { SiteFooter } from "../components/site-footer";
+import { TrackedButton } from "../components/tracked-button";
+import { TrackedLink } from "../components/tracked-link";
+
 export const metadata: Metadata = {
-  title: "Реєстрація SlotCity — створення акаунта",
+  title: "Реєстрація — створення акаунта",
   description: "Створіть акаунт SlotCity за допомогою доступного способу входу та перейдіть до каталогу слотів, live casino й акцій. Лише 21+.",
   alternates: { canonical: "/registration" },
   openGraph: {
@@ -13,14 +21,6 @@ export const metadata: Metadata = {
     type: "website"
   }
 };
-
-import { LayoutShell } from "../components/layout-shell";
-import { MobileDock } from "../components/mobile-dock";
-import { RegistrationAuthPanel } from "../components/registration-auth-panel";
-import { Reveal } from "../components/reveal";
-import { SiteFooter } from "../components/site-footer";
-import { TrackedButton } from "../components/tracked-button";
-import { TrackedLink } from "../components/tracked-link";
 
 const registrationSteps = [
   {
