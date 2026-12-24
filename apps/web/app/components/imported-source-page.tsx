@@ -76,7 +76,7 @@ function getPageDescription(page: NonNullable<Awaited<ReturnType<typeof getImpor
     .replace(/&#39;/gi, "'")
     .replace(/\s+/g, " ")
     .trim();
-  const source = supplied || contentText;
+  const source = contentText.length >= 70 ? contentText : supplied;
   const sentence = source.match(/^.{70,160}?(?:[.!?](?=\s|$)|$)/)?.[0] ?? source.slice(0, 157);
   const description = sentence.trim();
 
