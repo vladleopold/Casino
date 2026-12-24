@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +12,13 @@ import { LayoutShell } from "../components/layout-shell";
 import { MobileDock } from "../components/mobile-dock";
 import { SideRail } from "../components/side-rail";
 import { SiteFooter } from "../components/site-footer";
+
+export const metadata: Metadata = {
+  title: "Live casino онлайн — столи, рулетка та live-шоу",
+  description:
+    "Відкривайте live casino SlotCity: живі столи, рулетка, шоу та добірки ігор. Перегляньте доступні формати й провайдерів. Відповідальна гра. 21+.",
+  alternates: { canonical: "/live" }
+};
 
 const sideRailItems = [
   { id: "lobby", label: "Lobby", short: "L" },
