@@ -95,6 +95,7 @@ export default function RegistrationPage() {
         </section>
 
         <Reveal className="slotcity-editorial-grid" delay={0.12}>
+          <h2 className="slotcity-sr-only">Як зареєструватися в SlotCity</h2>
           {registrationSteps.map((item) => (
             <article key={item.id} className="slotcity-live-info-card">
               <span className="slotcity-section-kicker">Крок</span>
