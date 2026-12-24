@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getStorefrontGameSlugs } from "@slotcity/cms-sdk";
 
 const siteUrl = "https://web-iota-neon-58.vercel.app";
 
@@ -15,10 +16,17 @@ const publicRoutes = [
   { path: "/registration", priority: 0.5 }
 ] as const;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return publicRoutes.map(({ path, priority }) => ({
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const staticRoutes = publicRoutes.map(({ path, priority }) => ({
     url: new URL(path, siteUrl).toString(),
-    changeFrequency: "weekly",
+    changeFrequency: "weekly" as const,
     priority
   }));
+  const gameRoutes = (await getStorefrontGameSlugs()).map((slug) => ({
+    url: new URL(`/game/${slug}`, siteUrl).toString(),
+    changeFrequency: "weekly" as const,
+    priority: 0.65
+  }));
+
+  return [...staticRoutes, ...gameRoutes];
 }
