@@ -69,7 +69,7 @@ export function MobileDockClient({ items }: { items: MobileDockItemContent[] }) 
     }
 
     return (
-      <Link key={item.id} href={dockHref as any} className={className} scroll={false}>
+      <Link key={item.id} href={dockHref as any} className={className} scroll={false} prefetch={false}>
         {content}
       </Link>
     );

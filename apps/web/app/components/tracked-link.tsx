@@ -19,6 +19,7 @@ interface TrackedLinkProps {
   ariaLabel?: string;
   "aria-label"?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  prefetch?: boolean | null;
 }
 
 function isExternalHref(href: string) {
@@ -35,7 +36,8 @@ export function TrackedLink({
   rel,
   ariaLabel,
   "aria-label": ariaLabelProp,
-  onClick
+  onClick,
+  prefetch = false
 }: TrackedLinkProps) {
   const { capture } = useSlotcityAnalytics();
   const resolvedAriaLabel = ariaLabelProp ?? ariaLabel;
@@ -71,6 +73,7 @@ export function TrackedLink({
       className={className}
       aria-label={resolvedAriaLabel}
       onClick={handleClick}
+      prefetch={prefetch}
     >
       {children}
     </Link>

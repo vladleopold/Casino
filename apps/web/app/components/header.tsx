@@ -2,6 +2,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { TrackedButton } from "./tracked-button";
 import { TrackedLink } from "./tracked-link";
 import { useSlotcityAccount } from "./account-context";
@@ -43,8 +44,8 @@ export function Header({ onMenuClick, route = "home" }: HeaderProps) {
         </button>
       </div>
 
-      <Link href="/" className="slotcity-logo-link" aria-label="SlotCity home">
-        <img src="/slotcity/brand/logo.png" alt="SlotCity" className="slotcity-logo" />
+      <Link href="/" className="slotcity-logo-link" aria-label="SlotCity home" prefetch={false}>
+        <Image src="/slotcity/brand/logo.webp" alt="SlotCity" width={440} height={134} sizes="(max-width: 640px) 82px, 104px" className="slotcity-logo" />
       </Link>
 
       <nav className="slotcity-header-nav" aria-label="Основні розділи">

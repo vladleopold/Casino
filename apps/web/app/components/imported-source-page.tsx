@@ -52,6 +52,38 @@ function getKicker(type: string) {
   }
 }
 
+function getUniquePageTitle(page: NonNullable<Awaited<ReturnType<typeof getImportedPagePayload>>>) {
+  const heading = page.heading.trim() || page.title.trim();
+  const genericTitle = /^slotcity\s*[—|-]/i.test(page.title.trim());
+
+  if (page.pageType === "game") {
+    const slug = page.path.split("/").filter(Boolean).at(-1) ?? "";
+    const variant = slug.startsWith("bonus-") ? "Bonus" : slug.endsWith("-home") ? "Home" : "";
+    return `${heading}${variant ? ` — ${variant}` : ""} | SlotCity`;
+  }
+
+  return genericTitle || !page.title.trim() ? `${heading} | SlotCity` : page.title;
+}
+
+function getPageDescription(page: NonNullable<Awaited<ReturnType<typeof getImportedPagePayload>>>) {
+  const supplied = page.description.trim();
+  const contentText = page.html
+    .replace(/<\/(?:p|h[1-6]|li|br|section|article)>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+  const source = contentText.length >= 70 ? contentText : supplied;
+  const sentence = source.match(/^.{70,160}?(?:[.!?](?=\s|$)|$)/)?.[0] ?? source.slice(0, 157);
+  const description = sentence.trim();
+
+  if (description.length >= 70) return description.slice(0, 160);
+  return `${page.heading.trim() || page.title.trim()} — інформація, огляд та деталі на SlotCity.`.slice(0, 160);
+}
+
 export async function buildImportedMetadata(sourcePath: string): Promise<Metadata> {
   const page = await getImportedPagePayload(sourcePath);
 
@@ -59,12 +91,15 @@ export async function buildImportedMetadata(sourcePath: string): Promise<Metadat
     return {};
   }
 
+  const title = getUniquePageTitle(page);
+  const description = getPageDescription(page);
+
   return {
-    title: page.title,
-    description: page.description,
+    title,
+    description,
     openGraph: {
-      title: page.title,
-      description: page.description,
+      title,
+      description,
       images: page.heroImage ? [{ url: page.heroImage }] : undefined
     }
   };

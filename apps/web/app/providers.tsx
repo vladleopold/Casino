@@ -9,6 +9,7 @@ import { SlotcityAccountProvider } from "./components/account-context";
 import { ConsentBanner } from "./components/consent-banner";
 import { DepositModal } from "./components/deposit-modal";
 import { StickyDepositCta } from "./components/sticky-deposit-cta";
+import { RevealObserver } from "./components/reveal-observer";
 
 export function Providers({ children }: { children: ReactNode }) {
   if (getAppKind() === "ops") {
@@ -17,6 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <SlotcityAnalyticsProvider>
+      <RevealObserver />
       <SessionProvider refetchOnWindowFocus={false}>
         <SlotcityAccountProvider>
           {children}

@@ -139,7 +139,7 @@ export function DepositModal() {
               журнал транзакцій і в mirror користувача.
             </p>
             <div className="slotcity-deposit-modal-actions">
-              <Link href="/my-city" className="slotcity-cta slotcity-cta-primary" onClick={closeDepositModal}>
+              <Link href="/my-city" className="slotcity-cta slotcity-cta-primary" onClick={closeDepositModal} prefetch={false}>
                 Перейти в Моє сіті
               </Link>
               <button

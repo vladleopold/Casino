@@ -108,6 +108,7 @@ export default async function HomePage() {
 
       <Reveal
         className="slotcity-promo-strip"
+        initialVisible
         data-block-id="home-promo-strip"
         data-block-name="Home promo strip"
         delay={0.02}
@@ -139,7 +140,7 @@ export default async function HomePage() {
               src={promo.image}
               alt={promo.title}
               fill
-              sizes="(max-width: 920px) 100vw, 380px"
+              sizes="(max-width: 920px) 33vw, 380px"
               className="slotcity-promo-card-image"
             />
             <div className="slotcity-promo-card-overlay" />
@@ -231,6 +232,7 @@ export default async function HomePage() {
               gameId={game.id}
               shelfId="home_top_slots"
               position={index + 1}
+              imageSizes="(max-width: 640px) 25vw, (max-width: 920px) 23vw, 180px"
             />
           ))}
         </div>
@@ -362,6 +364,7 @@ export default async function HomePage() {
               gameId={game.id}
               shelfId="home_bonus_games"
               position={index + 1}
+              imageSizes="(max-width: 640px) 25vw, (max-width: 920px) 23vw, 180px"
             />
           ))}
         </div>

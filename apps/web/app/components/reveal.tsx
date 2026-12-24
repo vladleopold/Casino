@@ -1,62 +1,36 @@
-"use client";
-
-import { useRef, type CSSProperties, type PropsWithChildren } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import type { PlatformEventName } from "@slotcity/analytics-schema";
 import type { TrackerCapturePayload } from "@slotcity/tracking";
 
-import { useSlotcityAnalytics } from "./analytics-context";
-
-type RevealDomProps = {
-  id?: string;
-  style?: CSSProperties;
-  title?: string;
-  role?: string;
-  tabIndex?: number;
-  "aria-label"?: string;
-  "aria-hidden"?: boolean;
-  "data-block-id"?: string;
-  "data-block-name"?: string;
-};
-
-interface RevealProps extends PropsWithChildren, RevealDomProps {
-  className?: string;
+type RevealProps = HTMLAttributes<HTMLDivElement> & {
+  children?: ReactNode;
   delay?: number;
+  initialVisible?: boolean;
   trackView?: {
     event: PlatformEventName;
     payload?: TrackerCapturePayload;
   };
-}
+};
 
 export function Reveal({
   children,
   className = "",
   delay = 0,
+  initialVisible = false,
   trackView,
+  style,
   ...rest
 }: RevealProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const hasTrackedViewportRef = useRef(false);
-  const { capture } = useSlotcityAnalytics();
-
   return (
-    <motion.div
+    <div
       {...rest}
-      className={className}
-      initial={prefersReducedMotion ? undefined : { opacity: 0, y: 22 }}
-      whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-      onViewportEnter={() => {
-        if (!trackView || hasTrackedViewportRef.current) {
-          return;
-        }
-
-        hasTrackedViewportRef.current = true;
-        void capture(trackView.event, trackView.payload);
-      }}
-      viewport={{ once: true, margin: "100px" }}
-      transition={{ duration: 0.55, delay, ease: "easeOut" }}
+      data-slotcity-reveal=""
+      data-track-event={trackView?.event}
+      data-track-payload={trackView ? JSON.stringify(trackView.payload ?? {}) : undefined}
+      className={`slotcity-reveal${initialVisible ? " is-visible" : ""}${className ? ` ${className}` : ""}`}
+      style={{ ...style, "--slotcity-reveal-delay": `${delay}s` } as CSSProperties}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

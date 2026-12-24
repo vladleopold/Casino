@@ -104,6 +104,7 @@ export function PlatformShell({
             <Link
               key={item.id}
               href={item.href as Route}
+              prefetch={false}
               aria-current={item.href === currentSection.href ? "page" : undefined}
               className={`topnav-link ${item.href === currentSection.href ? "is-active" : ""}`.trim()}
             >
@@ -141,6 +142,7 @@ export function PlatformShell({
           <Link
             key={item.id}
             href={item.href as Route}
+            prefetch={false}
             aria-current={item.href === currentSection.href ? "page" : undefined}
             className={`app-dock-item ${item.href === currentSection.href ? "is-active" : ""}`.trim()}
           >

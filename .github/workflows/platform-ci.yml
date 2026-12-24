@@ -9,7 +9,7 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
@@ -41,11 +41,81 @@ jobs:
         run: corepack pnpm budget:web
 
       - name: Start production web server
+        env:
+          AUTH_SECRET: ci-only-test-secret-do-not-use-in-production
+          NEXTAUTH_URL: http://127.0.0.1:3000
         run: |
           nohup corepack pnpm --filter web start > /tmp/slotcity-web.log 2>&1 &
 
       - name: Wait for web server
         run: corepack pnpm dlx wait-on@8.0.1 http://127.0.0.1:3000
 
-      - name: Run Lighthouse CI
-        run: corepack pnpm dlx @lhci/cli@0.15.1 autorun --config=infra/ci/lighthouserc.json
+      - name: Install isolated Playwright
+        run: npm install --prefix /tmp/perf-playwright --no-save --package-lock=false playwright@1.57.0
+
+      - name: Install Chromium
+        run: /tmp/perf-playwright/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Verify browser interactions and image loading hints
+        env:
+          NODE_PATH: /tmp/perf-playwright/node_modules
+          SITE_URL: http://127.0.0.1:3000
+        run: node tests/performance-smoke.mjs
+
+      - name: Collect Lighthouse reports
+        if: always()
+        run: corepack pnpm dlx @lhci/cli@0.15.1 collect --config=infra/ci/lighthouserc.json
+
+      - name: Print Lighthouse LCP diagnostics
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const root = '.lighthouseci';
+          if (!fs.existsSync(root)) {
+            console.log('Lighthouse reports unavailable; collection was skipped or failed earlier.');
+            process.exit(0);
+          }
+          const wanted = [
+            'largest-contentful-paint',
+            'largest-contentful-paint-element',
+            'largest-contentful-paint-phase',
+            'render-blocking-resources',
+            'bootup-time',
+            'mainthread-work-breakdown',
+            'network-requests',
+            'unused-javascript'
+          ];
+          if (!fs.existsSync(root)) {
+            console.log('No Lighthouse reports were produced; browser smoke checks may have failed before collection.');
+            process.exit(0);
+          }
+          for (const file of fs.readdirSync(root).filter((name) => name.endsWith('.json'))) {
+            let report;
+            try { report = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')); } catch { continue; }
+            if (!report.audits) continue;
+            const selected = Object.fromEntries(wanted.filter((id) => report.audits[id]).map((id) => {
+              const audit = report.audits[id];
+              return [id, { score: audit.score, numericValue: audit.numericValue, displayValue: audit.displayValue, details: audit.details?.items?.slice?.(0, 8) }];
+            }));
+            console.log(JSON.stringify({ requestedUrl: report.requestedUrl, finalUrl: report.finalUrl, diagnostics: selected }));
+          }
+          NODE
+
+      - name: Save Lighthouse reports before assertions
+        if: always()
+        run: corepack pnpm dlx @lhci/cli@0.15.1 upload --config=infra/ci/lighthouserc.json
+
+      - name: Assert Lighthouse budgets
+        run: corepack pnpm dlx @lhci/cli@0.15.1 assert --config=infra/ci/lighthouserc.json
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports-${{ github.run_number }}
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

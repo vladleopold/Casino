@@ -12,6 +12,7 @@ interface TrackedGameCardProps {
   gameId: string;
   shelfId: string;
   position: number;
+  imageSizes?: string;
 }
 
 export function TrackedGameCard({
@@ -21,7 +22,8 @@ export function TrackedGameCard({
   rank,
   gameId,
   shelfId,
-  position
+  position,
+  imageSizes = "(max-width: 640px) 46vw, (max-width: 920px) 23vw, 180px"
 }: TrackedGameCardProps) {
   const href = `/game/${gameId}`;
 
@@ -42,7 +44,7 @@ export function TrackedGameCard({
       }}
     >
       <div className="slotcity-game-media">
-        <Image src={image} alt={title} fill sizes="(max-width: 768px) 40vw, 180px" />
+        <Image src={image} alt={title} fill sizes={imageSizes} />
         {rank ? <div className="slotcity-rank-badge">{rank}</div> : null}
       </div>
       <div className="slotcity-game-copy">
