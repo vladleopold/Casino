@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Live casino онлайн — ігри з дилерами | SlotCity",
+  description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
+  alternates: { canonical: "/live" },
+  openGraph: {
+    title: "Live casino онлайн — ігри з дилерами | SlotCity",
+    description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
+    url: "/live",
+    type: "website"
+  }
+};
 
 import { getLivePageData, getLiveRouteContent } from "@slotcity/cms-sdk";
 import { Reveal } from "../components/reveal";
