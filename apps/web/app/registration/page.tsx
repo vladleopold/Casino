@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 
@@ -8,6 +9,13 @@ import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TrackedButton } from "../components/tracked-button";
 import { TrackedLink } from "../components/tracked-link";
+
+export const metadata: Metadata = {
+  title: "Реєстрація SlotCity — вхід до каталогу та ігор",
+  description:
+    "Інформація про реєстрацію в SlotCity, способи входу та навігацію до каталогу слотів, live-ігор і турнірів. Ознайомтеся з умовами. Відповідальна гра. 21+.",
+  alternates: { canonical: "/registration" }
+};
 
 const registrationSteps = [
   {
