@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "Реєстрація SlotCity — створення акаунта",
+  description: "Створіть акаунт SlotCity за допомогою доступного способу входу та перейдіть до каталогу слотів, live casino й акцій. Лише 21+.",
+  alternates: { canonical: "/registration" },
+  openGraph: {
+    title: "Реєстрація SlotCity — створення акаунта",
+    description: "Створіть акаунт SlotCity за допомогою доступного способу входу та перейдіть до каталогу слотів, live casino й акцій. Лише 21+.",
+    url: "/registration",
+    type: "website"
+  }
+};
 
 import { LayoutShell } from "../components/layout-shell";
 import { MobileDock } from "../components/mobile-dock";
