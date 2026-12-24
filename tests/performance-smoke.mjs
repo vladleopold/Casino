@@ -52,6 +52,12 @@ try {
     if (!response || response.status() !== 200) {
       throw new Error(`${route} returned ${response?.status() ?? "no response"}`);
     }
+    if (route === "/") {
+      const sessionResponse = await page.request.get(new URL("/api/auth/session", origin).href);
+      if (sessionResponse.status() !== 200) {
+        throw new Error(`Unauthenticated NextAuth session endpoint returned ${sessionResponse.status()}; expected 200`);
+      }
+    }
     await page.locator("main").first().waitFor({ state: "visible" });
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1500);
