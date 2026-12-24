@@ -259,7 +259,7 @@ export function GameLauncher({
         >
           {primaryLabel}
         </TrackedLink>
-        {canEmbedDemo ? (
+        {canEmbedDemo && isDemoRequested ? (
           <TrackedButton
             className="slotcity-cta slotcity-cta-secondary slotcity-game-launcher-passive"
             onClick={() => {
