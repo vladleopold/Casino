@@ -130,6 +130,16 @@ try {
     }
     const maxDuration = Math.max(...interactions.map((entry) => entry.duration));
     if (maxDuration > 200) {
+      const slowest = [...interactions]
+        .sort((a, b) => b.duration - a.duration)
+        .slice(0, 12);
+      console.error(`Event Timing diagnostics for ${route} (limit 200ms):`);
+      console.error(JSON.stringify({
+        maxDuration,
+        interactionCount: new Set(interactions.map((entry) => entry.interactionId)).size,
+        slowestEntries: slowest,
+        allEntries: timing.entries
+      }, null, 2));
       throw new Error(`${route} interaction latency exceeded 200ms: ${maxDuration.toFixed(1)}ms`);
     }
 
