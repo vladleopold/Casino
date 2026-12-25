@@ -507,6 +507,18 @@ async function ensureSchema() {
       `);
 
       await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS storefront_bank_statement_events_deposit_uidx
+          ON storefront_bank_statement_events (deposit_id)
+          WHERE deposit_id IS NOT NULL;
+      `);
+
+      await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS storefront_bank_statement_events_ledger_uidx
+          ON storefront_bank_statement_events (ledger_entry_id)
+          WHERE ledger_entry_id IS NOT NULL;
+      `);
+
+      await pool.query(`
         CREATE TABLE IF NOT EXISTS storefront_bank_reconciliation_audit (
           audit_id TEXT PRIMARY KEY,
           external_id TEXT NOT NULL REFERENCES storefront_bank_statement_events(external_id),
@@ -515,6 +527,23 @@ async function ensureSchema() {
           action TEXT NOT NULL CHECK (action IN ('manual_match','manual_reject')),
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+      `);
+
+      await pool.query(`
+        CREATE OR REPLACE FUNCTION prevent_storefront_bank_reconciliation_audit_mutation()
+        RETURNS trigger AS $
+        BEGIN
+          RAISE EXCEPTION 'bank reconciliation audit is append-only';
+        END;
+        $ LANGUAGE plpgsql;
+      `);
+
+      await pool.query(`
+        DROP TRIGGER IF EXISTS storefront_bank_reconciliation_audit_immutable
+          ON storefront_bank_reconciliation_audit;
+        CREATE TRIGGER storefront_bank_reconciliation_audit_immutable
+          BEFORE UPDATE OR DELETE ON storefront_bank_reconciliation_audit
+          FOR EACH ROW EXECUTE FUNCTION prevent_storefront_bank_reconciliation_audit_mutation();
       `);
 
       await pool.query(`
