@@ -140,7 +140,7 @@ export default async function HomePage() {
               src={promo.image}
               alt={promo.title}
               fill
-              quality={45}
+              quality={55}
               sizes="(max-width: 920px) 100vw, 380px"
               className="slotcity-promo-card-image"
             />
