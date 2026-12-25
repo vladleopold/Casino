@@ -43,8 +43,8 @@ export function Header({ onMenuClick, route = "home" }: HeaderProps) {
         </button>
       </div>
 
-      <Link href="/" className="slotcity-logo-link" aria-label="SlotCity home">
-        <img src="/slotcity/brand/logo.png" alt="SlotCity" className="slotcity-logo" />
+      <Link href="/" className="slotcity-logo-link" aria-label="Free SlotCity home">
+        <img src="/slotcity/brand/logo.svg" alt="Free SlotCity" className="slotcity-logo" />
       </Link>
 
       <nav className="slotcity-header-nav" aria-label="Основні розділи">
