@@ -6,7 +6,7 @@ import { Providers } from "./providers";
 
 import "./globals.css";
 
-const siteUrl = "https://slotcity.vercel.app";
+const siteUrl = "https://slotcite.vercel.app";
 const siteTitle = "SlotCity — онлайн-слоти та ігрові розваги 21+";
 const siteDescription =
   "SlotCity — каталог онлайн-слотів, live-ігор та ігрових розваг. Переглядайте ігри, знайомтеся з правилами й умовами. Відповідальна гра. 21+.";
