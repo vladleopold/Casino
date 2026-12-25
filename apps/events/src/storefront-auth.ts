@@ -73,6 +73,7 @@ interface StorefrontDepositRequestRow {
   payer_name: string | null;
   payer_email: string | null;
   payer_phone: string | null;
+  sender_last4: string | null;
   notes: string | null;
   idempotency_key: string;
   approved_ledger_entry_id: string | null;
@@ -116,6 +117,7 @@ export interface StorefrontDepositRequest {
   payerName?: string | null;
   payerEmail?: string | null;
   payerPhone?: string | null;
+  senderLast4?: string | null;
   notes?: string | null;
   idempotencyKey: string;
   approvedLedgerEntryId?: string | null;
@@ -289,6 +291,7 @@ function mapDepositRequest(row: StorefrontDepositRequestRow): StorefrontDepositR
     payerName: row.payer_name,
     payerEmail: row.payer_email,
     payerPhone: row.payer_phone,
+    senderLast4: row.sender_last4,
     notes: row.notes,
     idempotencyKey: row.idempotency_key,
     approvedLedgerEntryId: row.approved_ledger_entry_id,
@@ -468,6 +471,7 @@ async function ensureSchema() {
           payer_name TEXT,
           payer_email TEXT,
           payer_phone TEXT,
+          sender_last4 CHAR(4),
           notes TEXT,
           idempotency_key TEXT NOT NULL UNIQUE,
           approved_ledger_entry_id TEXT REFERENCES storefront_balance_ledger (entry_id),
@@ -479,6 +483,31 @@ async function ensureSchema() {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+      `);
+
+      await pool.query(`
+        ALTER TABLE storefront_deposit_requests ADD COLUMN IF NOT EXISTS sender_last4 CHAR(4);
+      `);
+
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS storefront_bank_statement_events (
+          external_id TEXT PRIMARY KEY,
+          amount_minor BIGINT NOT NULL CHECK (amount_minor > 0),
+          currency TEXT NOT NULL,
+          sender_last4 CHAR(4) NOT NULL,
+          occurred_at TIMESTAMPTZ NOT NULL,
+          description TEXT,
+          status TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received','matched','review','unmatched')),
+          deposit_id TEXT REFERENCES storefront_deposit_requests(deposit_id),
+          ledger_entry_id TEXT REFERENCES storefront_balance_ledger(entry_id),
+          received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          processed_at TIMESTAMPTZ
+        );
+      `);
+
+      await pool.query(`
+        CREATE INDEX IF NOT EXISTS storefront_bank_statement_events_status_idx
+          ON storefront_bank_statement_events (status, received_at DESC);
       `);
 
       await pool.query(`
@@ -1148,6 +1177,7 @@ export async function createDepositRequest(input: {
   payerName?: string;
   payerEmail?: string;
   payerPhone?: string;
+  senderLast4?: string;
   notes?: string;
   idempotencyKey?: string;
 }) {
@@ -1172,13 +1202,14 @@ export async function createDepositRequest(input: {
         payer_name,
         payer_email,
         payer_phone,
+        sender_last4,
         notes,
         idempotency_key,
         created_at,
         updated_at
       )
       VALUES (
-        $1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9, $10, $11, NOW(), NOW()
+        $1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9, $10, $11, $12, NOW(), NOW()
       )
       RETURNING *
     `,
@@ -1192,6 +1223,7 @@ export async function createDepositRequest(input: {
       normalizeOptionalText(input.payerName),
       payerEmail,
       normalizeOptionalText(input.payerPhone),
+      input.senderLast4 && /^\\d{4}$/.test(input.senderLast4) ? input.senderLast4 : null,
       normalizeOptionalText(input.notes),
       idempotencyKey
     ]
@@ -1233,6 +1265,119 @@ export async function listDepositRequests(input?: {
   );
 
   return rows.map(mapDepositRequest);
+}
+
+
+export interface BankStatementTransaction {
+  externalId: string;
+  amountMinor: number;
+  currency: string;
+  senderLast4: string;
+  occurredAt: string;
+  direction: string;
+  description?: string;
+}
+
+export async function importBankStatementTransactions(transactions: BankStatementTransaction[]) {
+  await ensureSchema();
+  const pool = getPool();
+  const client = await pool.connect();
+  const summary = { accepted: 0, matched: 0, review: 0, unmatched: 0, duplicates: 0 };
+
+  try {
+    await client.query("BEGIN");
+    for (const tx of transactions) {
+      if (tx.direction !== "credit" && tx.direction !== "incoming" && tx.direction !== "in") continue;
+      if (!tx.externalId || !Number.isSafeInteger(tx.amountMinor) || tx.amountMinor <= 0 ||
+          !/^[A-Z]{3}$/.test(tx.currency) || !/^\\d{4}$/.test(tx.senderLast4) ||
+          !Number.isFinite(Date.parse(tx.occurredAt))) {
+        throw new Error("invalid_bank_transaction");
+      }
+
+      const inserted = await client.query(
+        `INSERT INTO storefront_bank_statement_events
+          (external_id, amount_minor, currency, sender_last4, occurred_at, description)
+         VALUES ($1,$2,$3,$4,$5,$6)
+         ON CONFLICT (external_id) DO NOTHING
+         RETURNING external_id`,
+        [tx.externalId, tx.amountMinor, tx.currency, tx.senderLast4, tx.occurredAt,
+         normalizeOptionalText(tx.description)?.slice(0,240) ?? null]
+      );
+      if (!inserted.rowCount) { summary.duplicates += 1; continue; }
+      summary.accepted += 1;
+
+      const candidates = await client.query<StorefrontDepositRequestRow>(
+        `SELECT * FROM storefront_deposit_requests
+         WHERE status = 'pending'
+           AND amount::bigint * 100 = $1
+           AND currency = $2
+           AND sender_last4 = $3
+           AND created_at BETWEEN $4::timestamptz - INTERVAL '30 minutes'
+                              AND $4::timestamptz + INTERVAL '30 minutes'
+         ORDER BY created_at ASC
+         FOR UPDATE`,
+        [tx.amountMinor, tx.currency, tx.senderLast4, tx.occurredAt]
+      );
+
+      if (candidates.rows.length !== 1) {
+        const status = candidates.rows.length > 1 ? "review" : "unmatched";
+        await client.query(
+          `UPDATE storefront_bank_statement_events SET status=$2, processed_at=NOW()
+           WHERE external_id=$1`,
+          [tx.externalId, status]
+        );
+        summary[status] += 1;
+        continue;
+      }
+
+      const deposit = candidates.rows[0];
+      const changed = await client.query(
+        `UPDATE storefront_deposit_requests SET status='approved',
+           approved_by='privatbank-auto-reconciliation', approved_at=NOW(), updated_at=NOW()
+         WHERE deposit_id=$1 AND status='pending' RETURNING deposit_id`,
+        [deposit.deposit_id]
+      );
+      if (!changed.rowCount) {
+        await client.query(
+          `UPDATE storefront_bank_statement_events SET status='review', processed_at=NOW()
+           WHERE external_id=$1`, [tx.externalId]
+        );
+        summary.review += 1;
+        continue;
+      }
+
+      const { entry } = await writeLedgerEntry(client, {
+        userId: deposit.user_id,
+        amount: Number(deposit.amount),
+        direction: "credit",
+        entryType: "deposit",
+        source: "privatbank_statement",
+        referenceId: deposit.deposit_id,
+        paymentMethod: deposit.payment_method,
+        paymentProvider: "privatbank-autoclient",
+        description: "Bank transfer reconciled from statement",
+        meta: { externalBankTransactionId: tx.externalId, senderLast4: tx.senderLast4 },
+        createdBy: "privatbank-auto-reconciliation"
+      });
+      await client.query(
+        `UPDATE storefront_deposit_requests SET approved_ledger_entry_id=$2
+         WHERE deposit_id=$1`, [deposit.deposit_id, entry.entryId]
+      );
+      await client.query(
+        `UPDATE storefront_bank_statement_events SET status='matched', deposit_id=$2,
+           ledger_entry_id=$3, processed_at=NOW() WHERE external_id=$1`,
+        [tx.externalId, deposit.deposit_id, entry.entryId]
+      );
+      summary.matched += 1;
+    }
+    await client.query("COMMIT");
+    return summary;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function listLedgerEntries(input?: {
