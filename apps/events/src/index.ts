@@ -1,3 +1,5 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { z } from "zod";
@@ -26,6 +28,7 @@ import {
   getStorefrontUserFinanceProfile,
   getStorefrontUserById,
   incrementUserBalance,
+  importBankStatementTransactions,
   listDepositRequests,
   listLedgerEntries,
   listStorefrontUsers,
@@ -85,6 +88,7 @@ const BRAZE_REST_API_KEY = process.env.BRAZE_REST_API_KEY;
 const BRAZE_ENDPOINT = process.env.BRAZE_ENDPOINT?.replace(/\/$/, "");
 const EVENTS_ACTIVITY_API_KEY = process.env.EVENTS_ACTIVITY_API_KEY;
 const AUTH_SERVICE_API_KEY = process.env.AUTH_SERVICE_API_KEY;
+const BANK_WEBHOOK_SECRET = process.env.SLOTCITY_BANK_WEBHOOK_SECRET;
 
 const credentialRegisterSchema = z.object({
   email: z.string().email(),
@@ -131,6 +135,7 @@ const depositRequestSchema = z.object({
   payerName: z.string().min(2).max(128).optional(),
   payerEmail: z.string().email().optional(),
   payerPhone: z.string().min(5).max(32).optional(),
+  senderLast4: z.string().regex(/^\d{4}$/).optional(),
   notes: z.string().max(500).optional(),
   idempotencyKey: z.string().min(6).max(128).optional()
 });
@@ -283,6 +288,43 @@ function hasAuthServiceAccess(headers: Record<string, unknown>) {
   return headers["x-auth-service-key"] === AUTH_SERVICE_API_KEY;
 }
 
+const bankStatementSchema = z.object({
+  transactions: z.array(z.object({
+    externalId: z.string().min(1).max(256),
+    amountMinor: z.number().int().positive().max(100_000_000_000),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    senderLast4: z.string().regex(/^\d{4}$/),
+    occurredAt: z.string().datetime({ offset: true }),
+    direction: z.enum(["credit", "incoming", "in", "debit", "outgoing", "out"]),
+    description: z.string().max(240).optional()
+  })).max(500)
+});
+
+function hasValidBankSignature(body: unknown, header: unknown) {
+  if (!BANK_WEBHOOK_SECRET || typeof header !== "string") return false;
+  const match = /^sha256=([a-f0-9]{64})$/.exec(header);
+  if (!match) return false;
+  const expected = createHmac("sha256", BANK_WEBHOOK_SECRET).update(JSON.stringify(body)).digest();
+  const supplied = Buffer.from(match[1], "hex");
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+
+app.post("/bank/statement/import", async (request, reply) => {
+  if (!hasValidBankSignature(request.body, request.headers["x-slotcity-signature"])) {
+    return reply.code(BANK_WEBHOOK_SECRET ? 401 : 503).send({
+      error: BANK_WEBHOOK_SECRET ? "invalid_signature" : "bank_ingest_not_configured"
+    });
+  }
+  const parsed = bankStatementSchema.safeParse(request.body);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_bank_statement" });
+  try {
+    const result = await importBankStatementTransactions(parsed.data.transactions);
+    return reply.send(result);
+  } catch (error) {
+    request.log.error({ err: error }, "Bank statement import failed");
+    return reply.code(500).send({ error: "bank_statement_import_failed" });
+  }
+});
 app.get("/health", async () => {
   return {
     status: "ok",
