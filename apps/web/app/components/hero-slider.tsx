@@ -73,9 +73,9 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
                   href="/catalog"
                   className="slotcity-guest-demo-link"
                   event="cta_clicked"
-                  payload={{ properties: { route: "home", placement: "guest_demo_hero", label: "play_demo_without_registration" } }}
+                  payload={{ properties: { route: "home", placement: "guest_demo_hero", label: "slots_without_registration_kyc_conditions" } }}
                 >
-                  ОБРАТИ ГРУ
+                  УМОВИ ДОСТУПУ
                 </TrackedLink>
               </div>
               <div className="slotcity-hero-slider-copy">
