@@ -9,22 +9,10 @@ const amountPresets = [500, 1000, 2000, 5000, 10000];
 
 const paymentMethods = [
   {
-    id: "card",
-    provider: "visa-mastercard",
-    title: "Банківська картка",
-    note: "Visa / Mastercard"
-  },
-  {
-    id: "apple-google-pay",
-    provider: "apple-google-pay",
-    title: "Apple Pay / Google Pay",
-    note: "Швидкий підтверджений платіж"
-  },
-  {
     id: "bank-transfer",
-    provider: "bank-transfer",
-    title: "Bank transfer",
-    note: "Ручна перевірка оператором"
+    provider: "privatbank-autoclient",
+    title: "Банківський переказ",
+    note: "Єдині реквізити SlotCity"
   }
 ];
 
@@ -84,6 +72,10 @@ export function DepositModal() {
 
     if (!Number.isFinite(amount) || amount <= 0) {
       setError("Вкажіть коректну суму поповнення.");
+      return;
+    }
+    if (!/^\\d{4}$/.test(senderLast4)) {
+      setError("Вкажіть останні чотири цифри картки, з якої зроблено переказ.");
       return;
     }
 
