@@ -118,3 +118,19 @@ test("manual matching rejects currencies unsupported by the UAH wallet", () => {
   };
   assert.equal(canManuallyMatchBankDeposit(bankEvent, deposit), false);
 });
+
+test("manual matching compares fractional UAH amounts in minor units", () => {
+  const bankEvent = {
+    amountMinor: 12345,
+    currency: "UAH",
+    senderLast4: "1234",
+    occurredAt: "2026-12-25T08:00:00.000Z"
+  };
+  const deposit = {
+    amount: 123.45,
+    currency: "UAH",
+    senderLast4: "1234",
+    createdAt: "2026-12-25T08:10:00.000Z"
+  };
+  assert.equal(canManuallyMatchBankDeposit(bankEvent, deposit), true);
+});
