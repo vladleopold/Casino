@@ -60,7 +60,7 @@ export function isServiceKeyAuthorized(configuredKey: string | undefined, suppli
 }
 
 export function verifyBankSignature(secret: string | undefined, body: unknown, header: unknown) {
-  if (!secret || typeof header !== "string") return false;
+  if (!secret || typeof header !== "string" || !body || typeof body !== "object") return false;
   const match = /^sha256=([a-f0-9]{64})$/.exec(header);
   if (!match) return false;
   const expected = createHmac("sha256", secret).update(JSON.stringify(body)).digest();
