@@ -2,6 +2,16 @@
 
 import { useEffect, useState } from "react";
 
+interface PendingDeposit {
+  depositId: string;
+  amount: number;
+  currency: string;
+  senderLast4?: string | null;
+  status: string;
+  createdAt: string;
+  userId: string;
+}
+
 interface BankStatementEvent {
   externalId: string;
   amountMinor: number;
@@ -34,6 +44,9 @@ function formatAmount(amountMinor: number, currency: string) {
 export function BankStatementEventsPanel() {
   const [status, setStatus] = useState("review");
   const [events, setEvents] = useState<BankStatementEvent[]>([]);
+  const [pendingDeposits, setPendingDeposits] = useState<PendingDeposit[]>([]);
+  const [selectedDeposits, setSelectedDeposits] = useState<Record<string, string>>({});
+  const [workingId, setWorkingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [refresh, setRefresh] = useState(0);
@@ -55,6 +68,14 @@ export function BankStatementEventsPanel() {
         if (alive) setMessage(error instanceof Error ? error.message : "Помилка завантаження.");
       })
       .finally(() => { if (alive) setLoading(false); });
+    void fetch("/api/operator/payments?limit=250", { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(payload?.message ?? "Не вдалося завантажити заявки.");
+        return Array.isArray(payload?.requests) ? payload.requests as PendingDeposit[] : [];
+      })
+      .then((value) => { if (alive) setPendingDeposits(value.filter((item) => item.status === "pending")); })
+      .catch((error) => { if (alive) setMessage(error instanceof Error ? error.message : "Помилка завантаження заявок."); });
     return () => { alive = false; };
   }, [status, refresh]);
 
@@ -64,7 +85,7 @@ export function BankStatementEventsPanel() {
         <div>
           <span className="slotcity-wallet-kicker">BANK RECONCILIATION</span>
           <h2 id="bank-statement-events-title">Банківські операції</h2>
-          <p>Неоднозначні та незнайдені платежі залишаються в черзі до ручної перевірки.</p>
+          <p>Автоматичного зарахування немає. Перед підтвердженням звірте суму, валюту, час і останні 4 цифри картки.</p>
         </div>
         <div className="slotcity-wallet-card-toolbar">
           <label>
@@ -108,7 +129,59 @@ export function BankStatementEventsPanel() {
                   <td>•••• {event.senderLast4}</td>
                   <td>{statusLabels[event.status]}</td>
                   <td>{event.depositId ?? "—"}</td>
-                  <td>{event.description || event.externalId}</td>
+                  <td>
+                    {event.description || event.externalId}
+                    {event.status === "review" || event.status === "unmatched" || event.status === "received" ? (
+                      <div className="slotcity-bank-manual-match">
+                        <label>
+                          <span>Очікуюча заявка</span>
+                          <select
+                            value={selectedDeposits[event.externalId] ?? ""}
+                            onChange={(change) => setSelectedDeposits((current) => ({ ...current, [event.externalId]: change.target.value }))}
+                          >
+                            <option value="">Оберіть заявку…</option>
+                            {pendingDeposits.map((deposit) => (
+                              <option key={deposit.depositId} value={deposit.depositId}>
+                                {deposit.depositId} · {deposit.amount} {deposit.currency} · •••• {deposit.senderLast4 ?? "не вказано"}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          type="button"
+                          className="slotcity-cta slotcity-cta-primary"
+                          disabled={!selectedDeposits[event.externalId] || workingId === event.externalId}
+                          onClick={async () => {
+                            const depositId = selectedDeposits[event.externalId];
+                            if (!depositId) return;
+                            setWorkingId(event.externalId);
+                            setMessage("");
+                            try {
+                              const response = await fetch("/api/operator/bank-statement-events", {
+                                method: "POST",
+                                headers: { "content-type": "application/json" },
+                                body: JSON.stringify({ externalId: event.externalId, depositId })
+                              });
+                              const payload = await response.json().catch(() => null);
+                              if (!response.ok) throw new Error(payload?.error ?? payload?.message ?? "Не вдалося підтвердити платіж.");
+                              setSelectedDeposits((current) => {
+                                const next = { ...current };
+                                delete next[event.externalId];
+                                return next;
+                              });
+                              setRefresh((value) => value + 1);
+                            } catch (error) {
+                              setMessage(error instanceof Error ? error.message : "Помилка підтвердження.");
+                            } finally {
+                              setWorkingId(null);
+                            }
+                          }}
+                        >
+                          {workingId === event.externalId ? "Підтвердження…" : "Підтвердити вручну"}
+                        </button>
+                      </div>
+                    ) : null}
+                  </td>
                 </tr>
               ))}
             </tbody>
