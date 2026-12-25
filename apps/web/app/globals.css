@@ -5425,7 +5425,6 @@ a {
     background:
       linear-gradient(90deg, rgba(8, 11, 14, 0.94) 0%, rgba(11, 17, 22, 0.86) 58%, rgba(11, 17, 22, 0.22) 100%),
       radial-gradient(circle at 18% 24%, rgba(34, 197, 93, 0.24), transparent 38%),
-      url("/slotcity/assets/promos/welcome_pack.png") right -24px center / 44% auto no-repeat,
       #0b0d11;
   }
 
