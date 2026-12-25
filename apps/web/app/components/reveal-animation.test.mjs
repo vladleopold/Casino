@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { shouldAnimateReveal } from "./reveal-animation.js";
 
@@ -28,7 +29,6 @@ test("reveal animation remains enabled by default", () => {
   assert.equal(shouldAnimateReveal(), true);
 });
 
-import { readFileSync } from "node:fs";
 
 test("header and section navigation render without an empty Suspense fallback", () => {
   const layoutShell = readFileSync(new URL("./layout-shell.tsx", import.meta.url), "utf8");
