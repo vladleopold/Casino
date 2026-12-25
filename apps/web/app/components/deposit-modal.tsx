@@ -9,22 +9,10 @@ const amountPresets = [500, 1000, 2000, 5000, 10000];
 
 const paymentMethods = [
   {
-    id: "card",
-    provider: "visa-mastercard",
-    title: "Банківська картка",
-    note: "Visa / Mastercard"
-  },
-  {
-    id: "apple-google-pay",
-    provider: "apple-google-pay",
-    title: "Apple Pay / Google Pay",
-    note: "Швидкий підтверджений платіж"
-  },
-  {
     id: "bank-transfer",
-    provider: "bank-transfer",
-    title: "Bank transfer",
-    note: "Ручна перевірка оператором"
+    provider: "privatbank-autoclient",
+    title: "Банківський переказ",
+    note: "Єдині реквізити SlotCity"
   }
 ];
 
@@ -36,6 +24,11 @@ export function DepositModal() {
   const [paymentProvider, setPaymentProvider] = useState(paymentMethods[0].provider);
   const [payerName, setPayerName] = useState("");
   const [payerPhone, setPayerPhone] = useState("");
+  const [senderLast4, setSenderLast4] = useState("");
+  const [paymentInstructionsLoading, setPaymentInstructionsLoading] = useState(true);
+  const [paymentInstructions, setPaymentInstructions] = useState<{
+    beneficiaryLabel: string; iban: string | null; paymentLink: string | null; instructions: string;
+  } | null>(null);
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,8 +39,20 @@ export function DepositModal() {
       setError(null);
       setIsSubmitting(false);
       setCreatedDepositId(null);
+      setSenderLast4("");
       return;
     }
+
+    setPaymentInstructionsLoading(true);
+    void fetch("/api/account/payment-instructions", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const payload = await response.json();
+        return payload.instructions ?? null;
+      })
+      .then((value) => setPaymentInstructions(value))
+      .catch(() => setPaymentInstructions(null))
+      .finally(() => setPaymentInstructionsLoading(false));
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -73,6 +78,10 @@ export function DepositModal() {
       setError("Вкажіть коректну суму поповнення.");
       return;
     }
+    if (!/^\d{4}$/.test(senderLast4)) {
+      setError("Вкажіть останні чотири цифри картки, з якої зроблено переказ.");
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -84,6 +93,7 @@ export function DepositModal() {
         payerName,
         payerEmail,
         payerPhone,
+        senderLast4,
         notes
       });
 
@@ -135,8 +145,8 @@ export function DepositModal() {
               ID заявки: <strong>{createdDepositId}</strong>
             </p>
             <p>
-              Після підтвердження оператором сума з’явиться на балансі, а запис потрапить у
-              журнал транзакцій і в mirror користувача.
+              Після звірки банківської виписки сума буде зарахована автоматично лише за однозначного
+              збігу. Неоднозначні платежі перевіряються оператором.
             </p>
             <div className="slotcity-deposit-modal-actions">
               <Link href="/my-city" className="slotcity-cta slotcity-cta-primary" onClick={closeDepositModal}>
@@ -203,6 +213,18 @@ export function DepositModal() {
             </div>
 
             <div className="slotcity-deposit-grid">
+              {paymentInstructionsLoading ? <p>Завантаження реквізитів…</p> : null}
+              {!paymentInstructionsLoading && !paymentInstructions ? <p className="slotcity-registration-error">Реквізити оплати тимчасово недоступні. Створення заявки призупинено.</p> : null}
+              {paymentInstructions ? (
+                <section className="slotcity-deposit-panel slotcity-deposit-payment-details">
+                  <span className="slotcity-section-kicker">Реквізити для переказу</span>
+                  <strong>{paymentInstructions.beneficiaryLabel}</strong>
+                  {paymentInstructions.iban ? <p>IBAN: <b>{paymentInstructions.iban}</b></p> : null}
+                  {paymentInstructions.paymentLink ? <p><a href={paymentInstructions.paymentLink} target="_blank" rel="noreferrer">Відкрити захищене посилання на оплату</a></p> : null}
+                  {paymentInstructions.instructions ? <p>{paymentInstructions.instructions}</p> : null}
+                  <p>Після переказу вкажіть останні чотири цифри картки відправника.</p>
+                </section>
+              ) : null}
               <section className="slotcity-deposit-panel">
                 <span className="slotcity-section-kicker">Платник</span>
                 <label className="slotcity-registration-field">
@@ -217,6 +239,19 @@ export function DepositModal() {
                 <label className="slotcity-registration-field">
                   <span>Email</span>
                   <input type="email" value={payerEmail} disabled />
+                </label>
+                <label className="slotcity-registration-field">
+                  <span>Останні 4 цифри картки відправника</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={4}
+                    pattern="[0-9]{4}"
+                    value={senderLast4}
+                    onChange={(event) => setSenderLast4(event.target.value.replace(/\D/g, "").slice(0, 4))}
+                    placeholder="1234"
+                  />
                 </label>
                 <label className="slotcity-registration-field">
                   <span>Телефон</span>
@@ -279,7 +314,7 @@ export function DepositModal() {
                 onClick={() => {
                   void handleSubmit();
                 }}
-                disabled={isSubmitting}
+                disabled={isSubmitting || paymentInstructionsLoading || !paymentInstructions}
               >
                 {isSubmitting ? "Створюємо заявку..." : "Підтвердити поповнення"}
               </button>

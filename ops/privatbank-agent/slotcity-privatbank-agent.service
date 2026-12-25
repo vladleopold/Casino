@@ -1,0 +1,28 @@
+[Unit]
+Description=SlotCity PrivatBank statement import agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=slotcity-bank
+Group=slotcity-bank
+WorkingDirectory=/opt/slotcity/privatbank-agent
+EnvironmentFile=/etc/slotcity/privatbank-agent.env
+ExecStart=/usr/bin/python3 /opt/slotcity/privatbank-agent/agent.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/slotcity-bank-agent
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

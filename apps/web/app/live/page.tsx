@@ -14,11 +14,11 @@ import { SiteFooter } from "../components/site-footer";
 
 export const metadata: Metadata = {
   title: "Live casino онлайн — ігри з дилерами",
-  description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
+  description: "Відкривайте live casino у Free SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
   alternates: { canonical: "/live" },
   openGraph: {
-    title: "Live casino онлайн — ігри з дилерами | SlotCity",
-    description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
+    title: "Live casino онлайн — ігри з дилерами | Free SlotCity",
+    description: "Відкривайте live casino у Free SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
     url: "/live",
     type: "website"
   }
@@ -108,6 +108,7 @@ export default async function LivePage() {
               src={promo.image}
               alt={promo.title}
               fill
+              quality={50}
               sizes="(max-width: 920px) 100vw, 380px"
               className="slotcity-promo-card-image"
             />
@@ -128,6 +129,7 @@ export default async function LivePage() {
             fill
             priority
             fetchPriority="high"
+            quality={50}
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
@@ -243,6 +245,7 @@ export default async function LivePage() {
           src="/slotcity/assets/tournaments/lucky-season-promo-desktop.webp"
           alt="Live return promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-banner-art"
         />
@@ -296,6 +299,7 @@ export default async function LivePage() {
           src="/slotcity/assets/promos/city-vip-slider.webp"
           alt="VIP live promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-partner-art"
         />

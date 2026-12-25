@@ -11,6 +11,22 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      STORE_DB_URL: postgres://postgres:postgres@localhost:5432/slotcity_test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: slotcity_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d slotcity_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout
@@ -33,6 +49,12 @@ jobs:
 
       - name: Build events
         run: corepack pnpm --filter events build
+
+      - name: Test events finance helpers
+        run: corepack pnpm --filter events test
+
+      - name: Test PrivatBank statement agent
+        run: python3 -m unittest discover -s ops/privatbank-agent -p 'test_*.py'
 
       - name: Build web
         run: corepack pnpm --filter web build

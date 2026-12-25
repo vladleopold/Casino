@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import { isServiceKeyAuthorized, verifyBankSignature } from "./payment-settings.js";
 import cors from "@fastify/cors";
 import { z } from "zod";
 
@@ -21,11 +22,16 @@ import {
   createDepositRequest,
   getFinanceAdminUserByEmail,
   getFinanceOverview,
+  getPaymentInstructions,
+  updatePaymentInstructions,
   listFinanceAdminUsers,
   getStorefrontUserByEmail,
   getStorefrontUserFinanceProfile,
   getStorefrontUserById,
   incrementUserBalance,
+  importBankStatementTransactions,
+  manuallyMatchBankStatementEvent,
+  listBankStatementEvents,
   listDepositRequests,
   listLedgerEntries,
   listStorefrontUsers,
@@ -85,6 +91,7 @@ const BRAZE_REST_API_KEY = process.env.BRAZE_REST_API_KEY;
 const BRAZE_ENDPOINT = process.env.BRAZE_ENDPOINT?.replace(/\/$/, "");
 const EVENTS_ACTIVITY_API_KEY = process.env.EVENTS_ACTIVITY_API_KEY;
 const AUTH_SERVICE_API_KEY = process.env.AUTH_SERVICE_API_KEY;
+const BANK_WEBHOOK_SECRET = process.env.SLOTCITY_BANK_WEBHOOK_SECRET;
 
 const credentialRegisterSchema = z.object({
   email: z.string().email(),
@@ -125,12 +132,13 @@ const userAdminStateSchema = z.object({
 
 const depositRequestSchema = z.object({
   userId: z.string().min(1),
-  amount: z.number().positive().max(1_000_000),
+  amount: z.number().int().positive().max(1_000_000),
   paymentMethod: z.string().min(2).max(64),
   paymentProvider: z.string().min(2).max(64).optional(),
   payerName: z.string().min(2).max(128).optional(),
   payerEmail: z.string().email().optional(),
   payerPhone: z.string().min(5).max(32).optional(),
+  senderLast4: z.string().regex(/^\d{4}$/).optional(),
   notes: z.string().max(500).optional(),
   idempotencyKey: z.string().min(6).max(128).optional()
 });
@@ -276,12 +284,131 @@ function hasActivityAccess(headers: Record<string, unknown>) {
 }
 
 function hasAuthServiceAccess(headers: Record<string, unknown>) {
-  if (!AUTH_SERVICE_API_KEY) {
-    return true;
-  }
-
-  return headers["x-auth-service-key"] === AUTH_SERVICE_API_KEY;
+  return isServiceKeyAuthorized(AUTH_SERVICE_API_KEY, headers["x-auth-service-key"]);
 }
+
+const paymentInstructionsSchema = z.object({
+  beneficiaryLabel: z.string().trim().min(1).max(120),
+  iban: z.string().trim().max(64).optional().nullable(),
+  paymentLink: z.string().url().max(500).optional().nullable(),
+  instructions: z.string().max(1000).default(""),
+  active: z.boolean()
+});
+
+function getFinanceAdminEmail(headers: Record<string, unknown>) {
+  const value = headers["x-finance-admin-email"];
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+async function hasSuperAdminAccess(headers: Record<string, unknown>) {
+  if (!isServiceKeyAuthorized(AUTH_SERVICE_API_KEY, headers["x-auth-service-key"])) return false;
+  const email = getFinanceAdminEmail(headers);
+  if (!email) return false;
+  const admin = await getFinanceAdminUserByEmail(email);
+  return admin?.role === "super_admin";
+}
+
+const bankStatementEventsQuerySchema = z.object({
+  status: z.enum(["received", "matched", "review", "unmatched", "all"]).default("all"),
+  limit: z.coerce.number().int().min(1).max(250).default(80)
+});
+
+const bankStatementSchema = z.object({
+  transactions: z.array(z.object({
+    externalId: z.string().min(1).max(256),
+    amountMinor: z.number().int().positive().max(100_000_000_000),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    senderLast4: z.string().regex(/^\d{4}$/),
+    occurredAt: z.string().datetime({ offset: true }),
+    direction: z.enum(["credit", "incoming", "in", "debit", "outgoing", "out"]),
+    description: z.string().max(240).optional()
+  })).max(500)
+});
+
+
+app.post("/bank/statement/import", async (request, reply) => {
+  if (!verifyBankSignature(BANK_WEBHOOK_SECRET, request.body, request.headers["x-slotcity-signature"])) {
+    return reply.code(BANK_WEBHOOK_SECRET ? 401 : 503).send({
+      error: BANK_WEBHOOK_SECRET ? "invalid_signature" : "bank_ingest_not_configured"
+    });
+  }
+  const parsed = bankStatementSchema.safeParse(request.body);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_bank_statement" });
+  try {
+    const result = await importBankStatementTransactions(parsed.data.transactions);
+    return reply.send(result);
+  } catch (error) {
+    request.log.error({ err: error }, "Bank statement import failed");
+    return reply.code(500).send({ error: "bank_statement_import_failed" });
+  }
+});
+app.get("/admin/bank/statement-events", async (request, reply) => {
+  if (!(await hasSuperAdminAccess(request.headers))) {
+    return reply.code(403).send({ error: "super_admin_required" });
+  }
+  const parsed = bankStatementEventsQuerySchema.safeParse(request.query);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_bank_event_query" });
+  return reply.send({
+    events: await listBankStatementEvents(parsed.data)
+  });
+});
+
+const manualBankMatchSchema = z.object({
+  externalId: z.string().min(1).max(256),
+  depositId: z.string().min(1).max(128)
+});
+
+app.post("/admin/bank/statement-events/manual-match", async (request, reply) => {
+  if (!(await hasSuperAdminAccess(request.headers))) {
+    return reply.code(403).send({ error: "super_admin_required" });
+  }
+  const parsed = manualBankMatchSchema.safeParse(request.body);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_manual_bank_match" });
+  try {
+    await manuallyMatchBankStatementEvent({
+      ...parsed.data,
+      approvedBy: getFinanceAdminEmail(request.headers)
+    });
+    return reply.send({ ok: true });
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "manual_bank_match_failed";
+    const status = code === "bank_event_not_found" || code === "deposit_not_found" ? 404
+      : code === "bank_event_already_resolved" || code === "deposit_not_pending" ? 409
+      : code === "manual_match_fields_do_not_match" ? 422 : 400;
+    return reply.code(status).send({ error: code });
+  }
+});
+
+app.get("/payments/instructions", async (_request, reply) => {
+  const settings = await getPaymentInstructions();
+  if (!settings?.active) return reply.code(404).send({ error: "payment_instructions_unavailable" });
+  return reply.send({ instructions: settings });
+});
+
+app.get("/admin/payments/instructions", async (request, reply) => {
+  if (!(await hasSuperAdminAccess(request.headers))) {
+    return reply.code(403).send({ error: "super_admin_required" });
+  }
+  return reply.send({ instructions: await getPaymentInstructions() });
+});
+
+app.put("/admin/payments/instructions", async (request, reply) => {
+  if (!(await hasSuperAdminAccess(request.headers))) {
+    return reply.code(403).send({ error: "super_admin_required" });
+  }
+  const parsed = paymentInstructionsSchema.safeParse(request.body);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_payment_instructions" });
+  try {
+    const instructions = await updatePaymentInstructions({
+      ...parsed.data,
+      updatedBy: getFinanceAdminEmail(request.headers)
+    });
+    return reply.send({ ok: true, instructions });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "payment_settings_failed";
+    return reply.code(400).send({ error: message });
+  }
+});
 
 app.get("/health", async () => {
   return {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { DeferredImage } from "./components/deferred-image";
 import Link from "next/link";
 
 import { getHomeRouteContent } from "@slotcity/cms-sdk";
@@ -15,16 +16,16 @@ import { SideRail } from "./components/side-rail";
 import { TopIconCarousel } from "./components/top-icon-carousel";
 
 export const metadata: Metadata = {
-  title: "Слоти без реєстрації та KYC? Умови гри | SlotCity",
+  title: "Слоти без реєстрації та KYC? Умови гри | Free SlotCity",
   description:
-    "Шукаєте слоти без реєстрації та KYC? Перевірте умови доступу, правила ідентифікації та вимоги для гри на реальні гроші в SlotCity. 21+.",
+    "Шукаєте слоти без реєстрації та KYC? Перевірте умови доступу, правила ідентифікації та вимоги для гри на реальні гроші в Free SlotCity. 21+.",
   alternates: {
     canonical: "/"
   },
   openGraph: {
-    title: "Слоти без реєстрації та KYC? Умови гри | SlotCity",
+    title: "Слоти без реєстрації та KYC? Умови гри | Free SlotCity",
     description:
-      "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
+      "Free SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
     url: "/",
     type: "website"
   }
@@ -140,6 +141,7 @@ export default async function HomePage() {
               src={promo.image}
               alt={promo.title}
               fill
+              quality={45}
               sizes="(max-width: 920px) 100vw, 380px"
               className="slotcity-promo-card-image"
             />
@@ -223,7 +225,7 @@ export default async function HomePage() {
           <TrackedLink href="/slots" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "top_slots_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-game-grid">
-          {topSlots.map((game, index) => (
+          {topSlots.slice(0, 6).map((game, index) => (
             <TrackedGameCard
               key={game.id}
               title={game.title}
@@ -239,10 +241,11 @@ export default async function HomePage() {
 
       <div className="slotcity-promo-strip" data-block-id="home-middle-banners" data-block-name="Middle banners">
         <Reveal className="slotcity-banner-strip" data-block-id="home-lucky-season-banner" data-block-name="Lucky Season banner" delay={0.1}>
-        <Image
+        <DeferredImage
           src="/slotcity/assets/tournaments/lucky-season-promo-desktop.webp"
           alt="Lucky Season promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-banner-art"
         />
@@ -260,10 +263,11 @@ export default async function HomePage() {
       </Reveal>
 
       <Reveal className="slotcity-partner-banner" data-block-id="home-partner-banner" data-block-name="Partner banner" delay={0.11}>
-        <Image
+        <DeferredImage
           src="/slotcity/assets/tournaments/spinjoy-spring-desktop.webp"
           alt="Spinjoy spring promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-partner-art"
         />
@@ -297,11 +301,11 @@ export default async function HomePage() {
         }}
       >
         <TopIconCarousel
-          items={monthlyTop.slice(0, 10).map((game, index) => ({
+          items={quickPicks.slice(0, 10).map((game, index) => ({
             id: game.id,
             title: game.title,
             image: game.image,
-            rank: game.rank ?? String(index + 1)
+            rank: String(index + 1)
           }))}
         />
       </Reveal>
@@ -323,7 +327,7 @@ export default async function HomePage() {
           <TrackedLink href="/live" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "live_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-live-grid">
-          {liveGames.map((game, index) => (
+          {liveGames.slice(0, 6).map((game, index) => (
             <TrackedGameCard
               key={game.id}
               title={game.title}
@@ -354,7 +358,7 @@ export default async function HomePage() {
           <TrackedLink href="/bonuses" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "bonus_games_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-game-grid">
-          {bonusGames.map((game, index) => (
+          {bonusGames.slice(0, 6).map((game, index) => (
             <TrackedGameCard
               key={game.id}
               title={game.title}
@@ -385,7 +389,7 @@ export default async function HomePage() {
           <TrackedLink href="/slots" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "monthly_top_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-monthly-top-strip">
-          {monthlyTop.map((game, index) => {
+          {monthlyTop.slice(0, 10).map((game, index) => {
             const isFeatured = Number(game.rank) === 10;
             return (
               <TrackedLink
@@ -406,11 +410,12 @@ export default async function HomePage() {
                 }}
               >
                 <div className="slotcity-monthly-top-media">
-                  <Image
+                  <DeferredImage
                     src={game.image}
                     alt={game.title}
                     fill
-                    sizes={isFeatured ? "(max-width: 1232px) 100vw, 1200px" : "(max-width: 768px) 40vw, 180px"}
+                    quality={isFeatured ? 55 : 45}
+                    sizes={isFeatured ? "(max-width: 1232px) 100vw, 1200px" : "(max-width: 768px) 120px, 180px"}
                     className="slotcity-monthly-top-image"
                   />
                   {game.rank ? <div className="slotcity-monthly-top-rank">{game.rank}</div> : null}
@@ -719,7 +724,7 @@ export default async function HomePage() {
 
       <footer className="slotcity-footer" data-block-id="home-footer" data-block-name="Footer">
         <div className="slotcity-footer-brand">
-          <strong>Slot City Casino</strong>
+          <strong>Free SlotCity</strong>
           <p>
             Онлайн казино SlotCity це понад 7000 ігрових автоматів, live-казино, бонуси,
             турніри та ліцензований формат гри для України.
