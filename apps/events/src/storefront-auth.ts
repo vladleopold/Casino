@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 import { syncUserToDirectusMirror } from "./directus-user-mirror.js";
+import { getFinanceAdminBootstrapEmail } from "./finance-admin-bootstrap-policy.js";
 
 export interface StorefrontUser {
   userId: string;
@@ -189,8 +190,8 @@ const DB_PORT = process.env.DB_PORT;
 const DB_DATABASE = process.env.DB_DATABASE;
 const DB_USER = process.env.DB_USER;
 const DB_PASSWORD = process.env.DB_PASSWORD;
-const DEFAULT_FINANCE_SUPER_ADMIN_EMAIL = normalizeEmail(
-  process.env.FINANCE_SUPER_ADMIN_EMAIL ?? "vladyslavchaplygin@gmail.com"
+const DEFAULT_FINANCE_SUPER_ADMIN_EMAIL = getFinanceAdminBootstrapEmail(
+  process.env.FINANCE_SUPER_ADMIN_EMAIL
 );
 const SALT_ROUNDS = 12;
 const MAX_LIST_LIMIT = 250;
@@ -508,26 +509,24 @@ async function ensureSchema() {
           ON storefront_finance_admin_users (role, created_at DESC);
       `);
 
-      await pool.query(
-        `
-          INSERT INTO storefront_finance_admin_users (
-            admin_id,
-            email,
-            role,
-            status,
-            created_by,
-            created_at,
-            updated_at
-          )
-          VALUES ($1, $2, 'super_admin', 'active', 'system', NOW(), NOW())
-          ON CONFLICT (email)
-          DO UPDATE SET
-            role = 'super_admin',
-            status = 'active',
-            updated_at = NOW()
-        `,
-        [buildId("fadm"), DEFAULT_FINANCE_SUPER_ADMIN_EMAIL]
-      );
+      if (DEFAULT_FINANCE_SUPER_ADMIN_EMAIL) {
+        await pool.query(
+          `
+            INSERT INTO storefront_finance_admin_users (
+              admin_id,
+              email,
+              role,
+              status,
+              created_by,
+              created_at,
+              updated_at
+            )
+            VALUES ($1, $2, 'super_admin', 'active', 'system', NOW(), NOW())
+            ON CONFLICT (email) DO NOTHING
+          `,
+          [buildId("fadm"), DEFAULT_FINANCE_SUPER_ADMIN_EMAIL]
+        );
+      }
     })();
   }
 
