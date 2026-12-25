@@ -4,13 +4,28 @@ import { after, test } from "node:test";
 import { Pool } from "pg";
 
 const databaseUrl = process.env.STORE_DB_URL;
-const integrationPool = databaseUrl ? new Pool({ connectionString: databaseUrl }) : null;
+const adminPool = databaseUrl ? new Pool({ connectionString: databaseUrl }) : null;
+const schemaName = `bank_it_${randomUUID().replace(/-/g, "")}`;
+let scopedDatabaseUrl: string | undefined;
 
-// The integration module reads STORE_DB_URL when it is first imported.
+if (databaseUrl && adminPool) {
+  await adminPool.query(`CREATE SCHEMA "${schemaName}"`);
+  const parsedUrl = new URL(databaseUrl);
+  parsedUrl.searchParams.set("options", `-c search_path=${schemaName}`);
+  scopedDatabaseUrl = parsedUrl.toString();
+  process.env.STORE_DB_URL = scopedDatabaseUrl;
+}
+const integrationPool = scopedDatabaseUrl ? new Pool({ connectionString: scopedDatabaseUrl }) : null;
+
+// The module pool is isolated in a disposable schema; dropping it also removes immutable audit fixtures.
 const reconciliation = await import("./storefront-auth.js");
 
 after(async () => {
   await integrationPool?.end();
+  if (adminPool) {
+    await adminPool.query(`DROP SCHEMA IF EXISTS "${schemaName}" CASCADE`);
+    await adminPool.end();
+  }
 });
 
 async function fixture(actorEmail = "finance-test@example.invalid") {
@@ -52,8 +67,7 @@ async function fixture(actorEmail = "finance-test@example.invalid") {
   return {
     userId, depositId, externalId, actorEmail,
     async cleanup() {
-      await integrationPool!.query("DELETE FROM storefront_bank_statement_events WHERE external_id=$1", [externalId]);
-      await integrationPool!.query("DELETE FROM storefront_auth_users WHERE user_id=$1", [userId]);
+      // Fixtures live in a disposable schema and are removed together after the suite.
     }
   };
 }
