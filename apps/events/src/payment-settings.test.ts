@@ -69,4 +69,5 @@ test("bank signature verifies the exact JSON.stringify body", () => {
   assert.equal(verifyBankSignature(secret, { ...body, changed: true }, `sha256=${signature}`), false);
   assert.equal(verifyBankSignature(secret, body, "sha256=invalid"), false);
   assert.equal(verifyBankSignature(undefined, body, `sha256=${signature}`), false);
+  assert.equal(verifyBankSignature(secret, null, `sha256=${signature}`), false);
 });
