@@ -60,7 +60,6 @@ export function DeferredImage(props: DeferredImageProps) {
   return (
     <span
       ref={hostRef}
-      aria-hidden="true"
       style={{ position: "absolute", inset: 0, display: "block" }}
     >
       {shouldLoad ? <Image {...props} loading="eager" /> : null}
