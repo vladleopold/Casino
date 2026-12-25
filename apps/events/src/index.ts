@@ -132,7 +132,7 @@ const userAdminStateSchema = z.object({
 
 const depositRequestSchema = z.object({
   userId: z.string().min(1),
-  amount: z.number().positive().max(1_000_000),
+  amount: z.number().int().positive().max(1_000_000),
   paymentMethod: z.string().min(2).max(64),
   paymentProvider: z.string().min(2).max(64).optional(),
   payerName: z.string().min(2).max(128).optional(),
