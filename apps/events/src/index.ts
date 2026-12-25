@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import Fastify from "fastify";
+import { isServiceKeyAuthorized } from "./payment-settings.js";
 import cors from "@fastify/cors";
 import { z } from "zod";
 
@@ -23,6 +24,8 @@ import {
   createDepositRequest,
   getFinanceAdminUserByEmail,
   getFinanceOverview,
+  getPaymentInstructions,
+  updatePaymentInstructions,
   listFinanceAdminUsers,
   getStorefrontUserByEmail,
   getStorefrontUserFinanceProfile,
@@ -288,6 +291,27 @@ function hasAuthServiceAccess(headers: Record<string, unknown>) {
   return headers["x-auth-service-key"] === AUTH_SERVICE_API_KEY;
 }
 
+const paymentInstructionsSchema = z.object({
+  beneficiaryLabel: z.string().trim().min(1).max(120),
+  iban: z.string().trim().max(64).optional().nullable(),
+  paymentLink: z.string().url().max(500).optional().nullable(),
+  instructions: z.string().max(1000).default(""),
+  active: z.boolean()
+});
+
+function getFinanceAdminEmail(headers: Record<string, unknown>) {
+  const value = headers["x-finance-admin-email"];
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+async function hasSuperAdminAccess(headers: Record<string, unknown>) {
+  if (!isServiceKeyAuthorized(AUTH_SERVICE_API_KEY, headers["x-auth-service-key"])) return false;
+  const email = getFinanceAdminEmail(headers);
+  if (!email) return false;
+  const admin = await getFinanceAdminUserByEmail(email);
+  return admin?.role === "super_admin";
+}
+
 const bankStatementSchema = z.object({
   transactions: z.array(z.object({
     externalId: z.string().min(1).max(256),
@@ -325,6 +349,37 @@ app.post("/bank/statement/import", async (request, reply) => {
     return reply.code(500).send({ error: "bank_statement_import_failed" });
   }
 });
+app.get("/payments/instructions", async (_request, reply) => {
+  const settings = await getPaymentInstructions();
+  if (!settings?.active) return reply.code(404).send({ error: "payment_instructions_unavailable" });
+  return reply.send({ instructions: settings });
+});
+
+app.get("/admin/payments/instructions", async (request, reply) => {
+  if (!(await hasSuperAdminAccess(request.headers))) {
+    return reply.code(403).send({ error: "super_admin_required" });
+  }
+  return reply.send({ instructions: await getPaymentInstructions() });
+});
+
+app.put("/admin/payments/instructions", async (request, reply) => {
+  if (!(await hasSuperAdminAccess(request.headers))) {
+    return reply.code(403).send({ error: "super_admin_required" });
+  }
+  const parsed = paymentInstructionsSchema.safeParse(request.body);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_payment_instructions" });
+  try {
+    const instructions = await updatePaymentInstructions({
+      ...parsed.data,
+      updatedBy: getFinanceAdminEmail(request.headers)
+    });
+    return reply.send({ ok: true, instructions });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "payment_settings_failed";
+    return reply.code(400).send({ error: message });
+  }
+});
+
 app.get("/health", async () => {
   return {
     status: "ok",
