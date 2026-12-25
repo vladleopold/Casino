@@ -119,7 +119,7 @@ test("manual matching rejects currencies unsupported by the UAH wallet", () => {
   assert.equal(canManuallyMatchBankDeposit(bankEvent, deposit), false);
 });
 
-test("manual matching compares fractional UAH amounts in minor units", () => {
+test("manual matching rejects fractional UAH deposits because wallet amounts are integer UAH", () => {
   const bankEvent = {
     amountMinor: 12345,
     currency: "UAH",
@@ -132,5 +132,5 @@ test("manual matching compares fractional UAH amounts in minor units", () => {
     senderLast4: "1234",
     createdAt: "2026-12-25T08:10:00.000Z"
   };
-  assert.equal(canManuallyMatchBankDeposit(bankEvent, deposit), true);
+  assert.equal(canManuallyMatchBankDeposit(bankEvent, deposit), false);
 });
