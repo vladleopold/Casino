@@ -22,6 +22,7 @@
     "budget:web": "node ./infra/scripts/check-route-budgets.mjs",
     "release:prepare": "node ./deploy/scripts/create-release-bundles.mjs",
     "smoke:deploy": "node ./deploy/scripts/smoke-check.mjs",
+    "test:security": "node --experimental-strip-types --test apps/web/test/finance-admin-policy.test.mjs apps/events/test/finance-admin-bootstrap-policy.test.mjs",
     "typecheck": "turbo typecheck",
     "lint": "turbo lint"
   },
