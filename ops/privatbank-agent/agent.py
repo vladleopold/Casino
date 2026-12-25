@@ -92,13 +92,19 @@ def process_file(path: Path, endpoint: str, secret: str) -> None:
     with path.open("r", encoding=os.environ.get("BANK_CSV_ENCODING", "utf-8-sig"), newline="") as handle:
         reader = csv.DictReader(handle, delimiter=os.environ.get("BANK_CSV_DELIMITER", ","))
         transactions = []
+        invalid_rows = 0
+        direction_header = os.environ.get("BANK_CSV_DIRECTION", "direction")
         for line, row in enumerate(reader, start=2):
+            direction = (row.get(direction_header, "credit") or "credit").strip().lower()
+            if direction not in {"credit", "incoming", "in"}:
+                continue
             try:
-                tx = normalize_row(row)
-                if tx["direction"] in {"credit", "incoming", "in"}:
-                    transactions.append(tx)
+                transactions.append(normalize_row(row))
             except ValueError as exc:
-                LOG.warning("Skipping %s line %s: %s", path.name, line, exc)
+                invalid_rows += 1
+                LOG.warning("Invalid incoming row in %s line %s: %s", path.name, line, exc)
+    if invalid_rows:
+        raise ValueError("statement_contains_invalid_rows")
     if not transactions:
         return
     result = signed_post(endpoint, secret, {"transactions": transactions})
