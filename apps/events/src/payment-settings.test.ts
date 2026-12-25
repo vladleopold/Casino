@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
 
-import { isServiceKeyAuthorized, normalizePaymentInstructions, verifyBankSignature } from "./payment-settings.js";
+import { isServiceKeyAuthorized, normalizePaymentInstructions, verifyBankSignature, canManuallyMatchBankDeposit } from "./payment-settings.js";
 
 test("normalizes merchant payment instructions and preserves public text", () => {
   const result = normalizePaymentInstructions({
@@ -70,4 +70,24 @@ test("bank signature verifies the exact JSON.stringify body", () => {
   assert.equal(verifyBankSignature(secret, body, "sha256=invalid"), false);
   assert.equal(verifyBankSignature(undefined, body, `sha256=${signature}`), false);
   assert.equal(verifyBankSignature(secret, null, `sha256=${signature}`), false);
+});
+
+test("manual bank matching requires amount, currency, sender last4 and the time window to agree", () => {
+  const bankEvent = {
+    amountMinor: 12500,
+    currency: "UAH",
+    senderLast4: "1234",
+    occurredAt: "2026-12-25T08:00:00.000Z"
+  };
+  const deposit = {
+    amount: 125,
+    currency: "UAH",
+    senderLast4: "1234",
+    createdAt: "2026-12-25T08:10:00.000Z"
+  };
+  assert.equal(canManuallyMatchBankDeposit(bankEvent, deposit), true);
+  assert.equal(canManuallyMatchBankDeposit(bankEvent, { ...deposit, amount: 126 }), false);
+  assert.equal(canManuallyMatchBankDeposit(bankEvent, { ...deposit, currency: "USD" }), false);
+  assert.equal(canManuallyMatchBankDeposit(bankEvent, { ...deposit, senderLast4: "9999" }), false);
+  assert.equal(canManuallyMatchBankDeposit(bankEvent, { ...deposit, createdAt: "2026-12-25T08:31:00.000Z" }), false);
 });
