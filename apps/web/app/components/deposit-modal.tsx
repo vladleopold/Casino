@@ -25,6 +25,7 @@ export function DepositModal() {
   const [payerName, setPayerName] = useState("");
   const [payerPhone, setPayerPhone] = useState("");
   const [senderLast4, setSenderLast4] = useState("");
+  const [paymentInstructionsLoading, setPaymentInstructionsLoading] = useState(true);
   const [paymentInstructions, setPaymentInstructions] = useState<{
     beneficiaryLabel: string; iban: string | null; paymentLink: string | null; instructions: string;
   } | null>(null);
@@ -38,9 +39,11 @@ export function DepositModal() {
       setError(null);
       setIsSubmitting(false);
       setCreatedDepositId(null);
+      setSenderLast4("");
       return;
     }
 
+    setPaymentInstructionsLoading(true);
     void fetch("/api/account/payment-instructions", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) return null;
@@ -48,7 +51,8 @@ export function DepositModal() {
         return payload.instructions ?? null;
       })
       .then((value) => setPaymentInstructions(value))
-      .catch(() => setPaymentInstructions(null));
+      .catch(() => setPaymentInstructions(null))
+      .finally(() => setPaymentInstructionsLoading(false));
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -209,6 +213,8 @@ export function DepositModal() {
             </div>
 
             <div className="slotcity-deposit-grid">
+              {paymentInstructionsLoading ? <p>Завантаження реквізитів…</p> : null}
+              {!paymentInstructionsLoading && !paymentInstructions ? <p className="slotcity-registration-error">Реквізити оплати тимчасово недоступні. Створення заявки призупинено.</p> : null}
               {paymentInstructions ? (
                 <section className="slotcity-deposit-panel slotcity-deposit-payment-details">
                   <span className="slotcity-section-kicker">Реквізити для переказу</span>
@@ -308,7 +314,7 @@ export function DepositModal() {
                 onClick={() => {
                   void handleSubmit();
                 }}
-                disabled={isSubmitting}
+                disabled={isSubmitting || paymentInstructionsLoading || !paymentInstructions}
               >
                 {isSubmitting ? "Створюємо заявку..." : "Підтвердити поповнення"}
               </button>
