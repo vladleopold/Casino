@@ -52,3 +52,7 @@ export function normalizePaymentInstructions(input: PaymentInstructionsInput): P
 
   return { beneficiaryLabel, iban, paymentLink, instructions, active: Boolean(input.active) };
 }
+
+export function isServiceKeyAuthorized(configuredKey: string | undefined, suppliedKey: unknown) {
+  return Boolean(configuredKey && typeof suppliedKey === "string" && suppliedKey === configuredKey);
+}
