@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { DeferredImage } from "./deferred-image";
 
 import { TrackedLink } from "./tracked-link";
 
@@ -42,7 +42,7 @@ export function TrackedGameCard({
       }}
     >
       <div className="slotcity-game-media">
-        <Image src={image} alt={title} fill quality={45} sizes="(max-width: 768px) 120px, 180px" />
+        <DeferredImage src={image} alt={title} fill quality={45} sizes="(max-width: 768px) 120px, 180px" />
         {rank ? <div className="slotcity-rank-badge">{rank}</div> : null}
       </div>
       <div className="slotcity-game-copy">
