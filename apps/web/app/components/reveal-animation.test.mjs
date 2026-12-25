@@ -33,6 +33,6 @@ test("reveal animation remains enabled by default", () => {
 test("header and section navigation render without an empty Suspense fallback", () => {
   const layoutShell = readFileSync(new URL("./layout-shell.tsx", import.meta.url), "utf8");
 
-  assert.doesNotMatch(layoutShell, /<Suspense fallback={null}>\\s*<Header/);
-  assert.doesNotMatch(layoutShell, /<Suspense fallback={null}>\\s*<SiteSectionNav/);
+  assert.doesNotMatch(layoutShell, /<Suspense fallback={null}>\s*<Header/);
+  assert.doesNotMatch(layoutShell, /<Suspense fallback={null}>\s*<SiteSectionNav/);
 });
