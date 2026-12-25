@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
 
-import { isServiceKeyAuthorized, normalizePaymentInstructions, verifyBankSignature, canManuallyMatchBankDeposit } from "./payment-settings.js";
+import { isServiceKeyAuthorized, normalizePaymentInstructions, verifyBankSignature, canManuallyMatchBankDeposit, buildBankStatementListQuery } from "./payment-settings.js";
 
 test("normalizes merchant payment instructions and preserves public text", () => {
   const result = normalizePaymentInstructions({
@@ -90,4 +90,15 @@ test("manual bank matching requires amount, currency, sender last4 and the time 
   assert.equal(canManuallyMatchBankDeposit(bankEvent, { ...deposit, currency: "USD" }), false);
   assert.equal(canManuallyMatchBankDeposit(bankEvent, { ...deposit, senderLast4: "9999" }), false);
   assert.equal(canManuallyMatchBankDeposit(bankEvent, { ...deposit, createdAt: "2026-12-25T08:31:00.000Z" }), false);
+});
+
+test("bank event list query binds status and limit as PostgreSQL parameters", () => {
+  assert.deepEqual(buildBankStatementListQuery("review", 25), {
+    sql: "WHERE status = $1 ORDER BY received_at DESC LIMIT $2",
+    params: ["review", 25]
+  });
+  assert.deepEqual(buildBankStatementListQuery("all", 80), {
+    sql: "ORDER BY received_at DESC LIMIT $1",
+    params: [80]
+  });
 });
