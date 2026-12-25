@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   resolveFinanceAdminUser,
-  resolveFinanceAdminUsers
+  resolveFinanceAdminUsers,
+  hasFinanceAdminServiceConfig
 } from "../lib/auth/finance-admin-policy.ts";
 
 const fallbackAdmin = {
@@ -27,4 +28,11 @@ test("an unavailable admin lookup resolves to no admin", () => {
 test("valid service results are preserved", () => {
   assert.deepEqual(resolveFinanceAdminUsers([fallbackAdmin]), [fallbackAdmin]);
   assert.deepEqual(resolveFinanceAdminUser(fallbackAdmin), fallbackAdmin);
+});
+
+test("finance admin requests require both the service URL and service key", () => {
+  assert.equal(hasFinanceAdminServiceConfig(undefined, "secret"), false);
+  assert.equal(hasFinanceAdminServiceConfig("https://auth.example", undefined), false);
+  assert.equal(hasFinanceAdminServiceConfig(" ", "secret"), false);
+  assert.equal(hasFinanceAdminServiceConfig("https://auth.example", "secret"), true);
 });
