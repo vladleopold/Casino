@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { DeferredImage } from "./deferred-image";
 
 type TopIconCarouselItem = {
   id: string;
@@ -28,7 +28,7 @@ function CarouselTrack({
           title={`${item.rank ?? String(index + 1)}. ${item.title}`}
         >
           <div className="slotcity-top10-chip-media">
-            <Image src={item.image} alt={item.title} fill quality={45} sizes="(max-width: 768px) 112px, 164px" />
+            <DeferredImage src={item.image} alt={item.title} fill quality={45} sizes="(max-width: 768px) 112px, 164px" />
             <span className="slotcity-top10-chip-rank">{item.rank ?? String(index + 1)}</span>
           </div>
           <span className="slotcity-sr-only">{item.title}</span>
