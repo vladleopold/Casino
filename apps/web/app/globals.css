@@ -2199,7 +2199,7 @@ a {
 
 .slotcity-hero-slider-copy-panel {
   display: grid;
-  grid-template-rows: auto minmax(220px, 1fr) auto;
+  grid-template-rows: auto minmax(220px, 1fr) auto auto;
   gap: 18px;
   min-height: 100%;
   padding: 24px;
@@ -2210,6 +2210,50 @@ a {
     radial-gradient(circle at top left, rgba(255, 206, 0, 0.12) 0%, rgba(255, 206, 0, 0) 42%);
   backdrop-filter: blur(14px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.slotcity-guest-demo-callout {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 206, 0, 0.38);
+  border-radius: 18px;
+  background: linear-gradient(115deg, rgba(255, 206, 0, 0.2), rgba(34, 197, 93, 0.12));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.slotcity-guest-demo-callout strong {
+  color: #ffdf4d;
+  font-size: clamp(1.3rem, 2.4vw, 2.15rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.slotcity-guest-demo-callout span {
+  color: #f4f6f8;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.slotcity-guest-demo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #ffce00;
+  color: #101010;
+  font-size: 0.86rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.slotcity-guest-demo-link:hover {
+  background: #ffe36a;
 }
 
 .slotcity-hero-slider-copy {
@@ -2476,9 +2520,30 @@ a {
   .slotcity-hero-slider-art-card {
     min-height: 300px;
   }
+
+  .slotcity-guest-demo-callout {
+    padding: 14px 16px;
+  }
 }
 
 @media (max-width: 640px) {
+  .slotcity-guest-demo-callout {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .slotcity-guest-demo-callout strong {
+    font-size: clamp(1.25rem, 6vw, 1.75rem);
+  }
+
+  .slotcity-guest-demo-callout span {
+    font-size: 0.8rem;
+  }
+
+  .slotcity-guest-demo-link {
+    min-height: 40px;
+  }
+
   .slotcity-hero-slider-frame {
     min-height: 214px;
     border-radius: 22px;
