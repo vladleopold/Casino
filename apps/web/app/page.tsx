@@ -300,7 +300,7 @@ export default async function HomePage() {
         }}
       >
         <TopIconCarousel
-          items={monthlyTop.slice(0, 10).map((game, index) => ({
+          items={quickPicks.slice(0, 10).map((game, index) => ({
             id: game.id,
             title: game.title,
             image: game.image,
@@ -388,7 +388,7 @@ export default async function HomePage() {
           <TrackedLink href="/slots" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "monthly_top_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-monthly-top-strip">
-          {monthlyTop.map((game, index) => {
+          {monthlyTop.slice(0, 10).map((game, index) => {
             const isFeatured = Number(game.rank) === 10;
             return (
               <TrackedLink
