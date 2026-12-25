@@ -8,12 +8,13 @@ create payments, or approve withdrawals.
 
 ## Required server-side contract
 
-Configure `SLOTCITY_BANK_INGEST_URL` to the authenticated server endpoint and
+Configure `SLOTCITY_BANK_INGEST_URL` to the events service endpoint and
 `SLOTCITY_BANK_WEBHOOK_SECRET` to the same random secret configured by the
-server. The endpoint must verify the exact request-body HMAC, reject replayed
-provider transaction IDs, validate the currency/amount/timestamp, and perform
-matching and ledger updates in one database transaction. Until that endpoint
-is deployed and tested, keep the service stopped.
+server. The current endpoint verifies HMAC-SHA256, validates each transaction,
+uses the immutable bank transaction ID for deduplication, and performs a unique
+match plus ledger credit in one database transaction. Keep the service stopped
+until the application build, database migration, signed staging replay, and bank
+permission scope have all been verified.
 
 Expected CSV columns (override source header names with `BANK_CSV_*` variables):
 - `transaction_id`: immutable bank transaction identifier
@@ -51,17 +52,14 @@ Reference: https://www.privatbank.com.ua/business/intehratsiya
 
 ## Reconciliation rules (classification only)
 
-`reconciliation.py` contains a conservative, deterministic classifier used by
-the next server-integration stage. A transaction is classified as a candidate
-match only when amount (in minor units), currency, sender last four digits,
-and transaction/request timestamps all match within a 30-minute window.
-Exactly one candidate is required. Multiple candidates become `review`;
-zero candidates become `unmatched`. Only pending deposit requests are eligible.
-
-This helper does **not** approve a deposit, credit a wallet, or write to the
-database. The production endpoint must still enforce a unique immutable bank
-transaction ID, lock the deposit row, re-check its pending status, and commit
-the bank-event record plus ledger credit in the same database transaction.
+`reconciliation.py` is a standalone reference classifier. The events service
+implements the same conservative matching policy in its database transaction:
+amount in minor units, currency, sender last four digits, and a 30-minute
+time window. Exactly one pending request is required. Ambiguous and unmatched
+transactions are retained for operator review. The endpoint deduplicates on the
+bank's immutable transaction ID and commits the bank-event record, request
+state transition, and ledger credit atomically. Duplicate deliveries cannot
+credit a second time.
 The sender's last four digits are a supporting signal, never proof by themselves.
 
 Run the classifier tests with:
