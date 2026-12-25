@@ -1247,7 +1247,7 @@ export async function createDepositRequest(input: {
       normalizeOptionalText(input.payerName),
       payerEmail,
       normalizeOptionalText(input.payerPhone),
-      input.senderLast4 && /^\\d{4}$/.test(input.senderLast4) ? input.senderLast4 : null,
+      input.senderLast4 && /^\d{4}$/.test(input.senderLast4) ? input.senderLast4 : null,
       normalizeOptionalText(input.notes),
       idempotencyKey
     ]
@@ -1314,7 +1314,7 @@ export async function importBankStatementTransactions(transactions: BankStatemen
     for (const tx of transactions) {
       if (tx.direction !== "credit" && tx.direction !== "incoming" && tx.direction !== "in") continue;
       if (!tx.externalId || !Number.isSafeInteger(tx.amountMinor) || tx.amountMinor <= 0 ||
-          !/^[A-Z]{3}$/.test(tx.currency) || !/^\\d{4}$/.test(tx.senderLast4) ||
+          !/^[A-Z]{3}$/.test(tx.currency) || !/^\d{4}$/.test(tx.senderLast4) ||
           !Number.isFinite(Date.parse(tx.occurredAt))) {
         throw new Error("invalid_bank_transaction");
       }
