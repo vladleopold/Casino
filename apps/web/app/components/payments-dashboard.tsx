@@ -17,6 +17,7 @@ import {
 import { DraggableCard } from "./draggable-card";
 import { FinanceOpsSidebar } from "./finance-ops-sidebar";
 import { useDashboardLayout } from "../hooks/useDashboardLayout";
+import { PaymentInstructionsPanel } from "./payment-instructions-panel";
 
 interface FinanceOverview {
   userCount: number;
@@ -1205,6 +1206,7 @@ export function PaymentsDashboard({
       <FinanceOpsSidebar operator={operator} active="payments" />
 
       <div className="slotcity-wallet-main">
+        {operator.role === "super_admin" ? <PaymentInstructionsPanel /> : null}
         <header className="slotcity-wallet-topbar">
           <div>
             <h1>Dashboard</h1>
