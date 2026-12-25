@@ -30,6 +30,7 @@ import {
   getStorefrontUserById,
   incrementUserBalance,
   importBankStatementTransactions,
+  listBankStatementEvents,
   listDepositRequests,
   listLedgerEntries,
   listStorefrontUsers,
@@ -310,6 +311,11 @@ async function hasSuperAdminAccess(headers: Record<string, unknown>) {
   return admin?.role === "super_admin";
 }
 
+const bankStatementEventsQuerySchema = z.object({
+  status: z.enum(["received", "matched", "review", "unmatched", "all"]).default("all"),
+  limit: z.coerce.number().int().min(1).max(250).default(80)
+});
+
 const bankStatementSchema = z.object({
   transactions: z.array(z.object({
     externalId: z.string().min(1).max(256),
@@ -339,6 +345,17 @@ app.post("/bank/statement/import", async (request, reply) => {
     return reply.code(500).send({ error: "bank_statement_import_failed" });
   }
 });
+app.get("/admin/bank/statement-events", async (request, reply) => {
+  if (!(await hasSuperAdminAccess(request.headers))) {
+    return reply.code(403).send({ error: "super_admin_required" });
+  }
+  const parsed = bankStatementEventsQuerySchema.safeParse(request.query);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_bank_event_query" });
+  return reply.send({
+    events: await listBankStatementEvents(parsed.data)
+  });
+});
+
 app.get("/payments/instructions", async (_request, reply) => {
   const settings = await getPaymentInstructions();
   if (!settings?.active) return reply.code(404).send({ error: "payment_instructions_unavailable" });
