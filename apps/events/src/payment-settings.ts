@@ -20,7 +20,7 @@ function compact(value?: string | null) {
 
 function isValidIban(value: string) {
   const iban = value.replace(/\s+/g, "").toUpperCase();
-  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
+  if (!/^UA[0-9]{2}[A-Z0-9]{25}$/.test(iban)) return false;
   const rearranged = iban.slice(4) + iban.slice(0, 4);
   let remainder = 0;
   for (const char of rearranged) {
