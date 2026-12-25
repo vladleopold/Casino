@@ -200,6 +200,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
             src="/slotcity/assets/promos/city-vip-slider.webp"
             alt="Пошук і добірки слотів"
             fill
+            quality={50}
             sizes="(max-width: 1024px) 100vw, 460px"
             className="slotcity-hero-image"
           />
@@ -263,6 +264,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
           src="/slotcity/assets/tournaments/lucky-season-promo-desktop.webp"
           alt="Lucky Season promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-banner-art"
         />
@@ -320,6 +322,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
           src="/slotcity/assets/tournaments/spinjoy-spring-desktop.webp"
           alt="Партнерські банери"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-partner-art"
         />
