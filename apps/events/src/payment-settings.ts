@@ -1,0 +1,54 @@
+export interface PaymentInstructionsInput {
+  beneficiaryLabel: string;
+  iban?: string | null;
+  paymentLink?: string | null;
+  instructions: string;
+  active: boolean;
+}
+
+export interface PaymentInstructions {
+  beneficiaryLabel: string;
+  iban: string | null;
+  paymentLink: string | null;
+  instructions: string;
+  active: boolean;
+}
+
+function compact(value?: string | null) {
+  return value?.trim() || null;
+}
+
+function isValidIban(value: string) {
+  const iban = value.replace(/\\s+/g, "").toUpperCase();
+  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
+  const rearranged = iban.slice(4) + iban.slice(0, 4);
+  let remainder = 0;
+  for (const char of rearranged) {
+    const expanded = char >= "A" && char <= "Z"
+      ? String(char.charCodeAt(0) - 55)
+      : char;
+    for (const digit of expanded) remainder = (remainder * 10 + Number(digit)) % 97;
+  }
+  return remainder === 1;
+}
+
+export function normalizePaymentInstructions(input: PaymentInstructionsInput): PaymentInstructions {
+  const beneficiaryLabel = compact(input.beneficiaryLabel);
+  const iban = compact(input.iban)?.replace(/\\s+/g, "").toUpperCase() ?? null;
+  const paymentLink = compact(input.paymentLink);
+  const instructions = compact(input.instructions) ?? "";
+
+  if (!beneficiaryLabel) throw new Error("beneficiary_required");
+  if (!iban && !paymentLink) throw new Error("payment_destination_required");
+  if (iban && !isValidIban(iban)) throw new Error("invalid_iban");
+  if (paymentLink) {
+    let parsed: URL;
+    try { parsed = new URL(paymentLink); } catch { throw new Error("invalid_payment_link"); }
+    if (parsed.protocol !== "https:") throw new Error("invalid_payment_link");
+  }
+  if (beneficiaryLabel.length > 120 || instructions.length > 1000) {
+    throw new Error("payment_instructions_too_long");
+  }
+
+  return { beneficiaryLabel, iban, paymentLink, instructions, active: Boolean(input.active) };
+}
