@@ -84,3 +84,17 @@ export function canManuallyMatchBankDeposit(
     deposit.senderLast4 === bankEvent.senderLast4 &&
     Math.abs(eventTime - depositTime) <= 30 * 60 * 1000;
 }
+
+export function buildBankStatementListQuery(status: string | undefined, requestedLimit: number) {
+  const params: unknown[] = [];
+  const filters: string[] = [];
+  if (status && status !== "all") {
+    params.push(status);
+    filters.push(`status = $${params.length}`);
+  }
+  params.push(Math.max(1, Math.min(250, Math.trunc(requestedLimit || 80))));
+  return {
+    sql: `${filters.length ? `WHERE ${filters.join(" AND ")} ` : ""}ORDER BY received_at DESC LIMIT $${params.length}`,
+    params
+  };
+}
