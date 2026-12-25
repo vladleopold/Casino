@@ -43,6 +43,13 @@ class StatementNormalizationTests(unittest.TestCase):
         self.assertNotIn("sender_card", normalized)
         self.assertNotIn("5168751234567890", repr(normalized))
 
+    def test_signed_body_uses_compact_json_compatible_with_javascript(self):
+        payload = {"transactions": [{"externalId": "tx-1", "description": "Переказ"}]}
+        self.assertEqual(
+            agent.serialize_payload(payload),
+            '{"transactions":[{"externalId":"tx-1","description":"Переказ"}]}'.encode("utf-8"),
+        )
+
     def test_missing_transaction_id_is_rejected(self):
         row = {
             "amount": "100.00",
