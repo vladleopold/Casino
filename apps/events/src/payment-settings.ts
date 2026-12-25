@@ -81,7 +81,8 @@ export function canManuallyMatchBankDeposit(
     deposit.currency === "UAH" &&
     Number.isSafeInteger(bankEvent.amountMinor) &&
     Number.isFinite(eventTime) && Number.isFinite(depositTime) &&
-    Number.isSafeInteger(deposit.amount) && deposit.amount > 0 &&
+    Number.isFinite(deposit.amount) && deposit.amount > 0 &&
+    Number.isSafeInteger(Math.round(deposit.amount * 100)) &&
     Math.round(deposit.amount * 100) === bankEvent.amountMinor &&
     deposit.currency === bankEvent.currency &&
     deposit.senderLast4 === bankEvent.senderLast4 &&
