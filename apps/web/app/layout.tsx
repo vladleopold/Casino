@@ -6,10 +6,10 @@ import { Providers } from "./providers";
 
 import "./globals.css";
 
-const siteUrl = "https://web-iota-neon-58.vercel.app";
-const siteTitle = "SlotCity — онлайн-казино та слоти в Україні";
+const siteUrl = "https://slotcity.vercel.app";
+const siteTitle = "SlotCity — онлайн-слоти та ігрові розваги 21+";
 const siteDescription =
-  "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.";
+  "SlotCity — каталог онлайн-слотів, live-ігор та ігрових розваг. Переглядайте ігри, знайомтеся з правилами й умовами. Відповідальна гра. 21+.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -19,10 +19,30 @@ export const metadata: Metadata = {
     template: "%s | SlotCity"
   },
   description: siteDescription,
+  keywords: [
+    "слоти",
+    "слоти онлайн",
+    "онлайн слоти",
+    "слоты",
+    "слоты онлайн",
+    "ігрові автомати",
+    "live casino",
+    "slots",
+    "SlotCity"
+  ],
+  alternates: {
+    canonical: "/"
+  },
   openGraph: {
     type: "website",
     locale: "uk_UA",
     siteName: appConfig.siteName,
+    title: siteTitle,
+    description: siteDescription,
+    url: "/"
+  },
+  twitter: {
+    card: "summary_large_image",
     title: siteTitle,
     description: siteDescription
   },
