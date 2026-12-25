@@ -1,3 +1,5 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
 export interface PaymentInstructionsInput {
   beneficiaryLabel: string;
   iban?: string | null;
@@ -55,4 +57,13 @@ export function normalizePaymentInstructions(input: PaymentInstructionsInput): P
 
 export function isServiceKeyAuthorized(configuredKey: string | undefined, suppliedKey: unknown) {
   return Boolean(configuredKey && typeof suppliedKey === "string" && suppliedKey === configuredKey);
+}
+
+export function verifyBankSignature(secret: string | undefined, body: unknown, header: unknown) {
+  if (!secret || typeof header !== "string") return false;
+  const match = /^sha256=([a-f0-9]{64})$/.exec(header);
+  if (!match) return false;
+  const expected = createHmac("sha256", secret).update(JSON.stringify(body)).digest();
+  const supplied = Buffer.from(match[1], "hex");
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
