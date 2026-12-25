@@ -11,7 +11,7 @@ export async function GET() {
     return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
   }
 
-  const authApiUrl = process.env.AUTH_API_URL?.trim().replace(/\\/$/, "");
+  const authApiUrl = process.env.AUTH_API_URL?.trim().replace(/\/$/, "");
   if (!authApiUrl) {
     return NextResponse.json({ ok: false, message: "Payment service unavailable." }, { status: 503 });
   }
