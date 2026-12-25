@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { DeferredImage } from "./components/deferred-image";
 import Link from "next/link";
 
 import { getHomeRouteContent } from "@slotcity/cms-sdk";
@@ -409,7 +410,7 @@ export default async function HomePage() {
                 }}
               >
                 <div className="slotcity-monthly-top-media">
-                  <Image
+                  <DeferredImage
                     src={game.image}
                     alt={game.title}
                     fill
