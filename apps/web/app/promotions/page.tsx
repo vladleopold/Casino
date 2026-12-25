@@ -1,4 +1,4 @@
-import type { Route } from "next";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 
 import { getPromotionsRouteContent } from "@slotcity/cms-sdk";
@@ -8,6 +8,18 @@ import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TrackedGameCard } from "../components/tracked-game-card";
 import { TrackedLink } from "../components/tracked-link";
+
+export const metadata: Metadata = {
+  title: "Акції та бонусні пропозиції",
+  description: "Переглядайте акції SlotCity, вітальні пропозиції та сезонні добірки. Перевіряйте умови кожної пропозиції перед участю. Відповідальна гра. 21+.",
+  alternates: { canonical: "/promotions" },
+  openGraph: {
+    title: "Акції та бонусні пропозиції SlotCity",
+    description: "Переглядайте акції SlotCity, вітальні пропозиції та сезонні добірки. Перевіряйте умови кожної пропозиції перед участю. Відповідальна гра. 21+.",
+    url: "/promotions",
+    type: "website"
+  }
+};
 
 export default async function PromotionsPage() {
   const routeContent = await getPromotionsRouteContent();

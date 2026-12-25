@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 
@@ -8,6 +9,18 @@ import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TrackedButton } from "../components/tracked-button";
 import { TrackedLink } from "../components/tracked-link";
+
+export const metadata: Metadata = {
+  title: "Реєстрація — створення акаунта",
+  description: "Створіть акаунт SlotCity за допомогою доступного способу входу та перейдіть до каталогу слотів, live casino й акцій. Лише 21+.",
+  alternates: { canonical: "/registration" },
+  openGraph: {
+    title: "Реєстрація SlotCity — створення акаунта",
+    description: "Створіть акаунт SlotCity за допомогою доступного способу входу та перейдіть до каталогу слотів, live casino й акцій. Лише 21+.",
+    url: "/registration",
+    type: "website"
+  }
+};
 
 const registrationSteps = [
   {
@@ -82,6 +95,7 @@ export default function RegistrationPage() {
         </section>
 
         <Reveal className="slotcity-editorial-grid" delay={0.12}>
+          <h2 className="slotcity-sr-only">Як зареєструватися в SlotCity</h2>
           {registrationSteps.map((item) => (
             <article key={item.id} className="slotcity-live-info-card">
               <span className="slotcity-section-kicker">Крок</span>

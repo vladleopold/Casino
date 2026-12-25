@@ -47,5 +47,19 @@ jobs:
       - name: Wait for web server
         run: corepack pnpm dlx wait-on@8.0.1 http://127.0.0.1:3000
 
-      - name: Run Lighthouse CI
-        run: corepack pnpm dlx @lhci/cli@0.15.1 autorun --config=infra/ci/lighthouserc.json
+      - name: Collect Lighthouse reports
+        run: corepack pnpm dlx @lhci/cli@0.15.1 collect --config=infra/ci/lighthouserc.json
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports-${{ github.run_number }}
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Assert Lighthouse budgets
+        if: success()
+        run: corepack pnpm dlx @lhci/cli@0.15.1 assert --config=infra/ci/lighthouserc.json

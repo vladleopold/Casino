@@ -672,3 +672,9 @@ export async function getStorefrontGamePage(slugInput: string): Promise<Storefro
     relatedGames: buildRelatedGames(slug, provider, explicitRelated, pool)
   };
 }
+
+
+export async function getStorefrontGameSlugs(): Promise<string[]> {
+  const pool = await getGamePool();
+  return Array.from(pool.keys()).sort();
+}
