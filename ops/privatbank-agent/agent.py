@@ -67,8 +67,13 @@ def normalize_row(row: dict[str, str]) -> dict[str, Any]:
     }
 
 
+def serialize_payload(payload: dict[str, Any]) -> bytes:
+    """Serialize identically to JavaScript JSON.stringify for the supported JSON payload."""
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
 def signed_post(url: str, secret: str, payload: dict[str, Any], timeout: int = 20) -> dict[str, Any]:
-    body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    body = serialize_payload(payload)
     signature = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
     request = urllib.request.Request(
         url,
