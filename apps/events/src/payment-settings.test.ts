@@ -14,7 +14,7 @@ test("normalizes merchant payment instructions and preserves public text", () =>
 
   assert.deepEqual(result, {
     beneficiaryLabel: "SlotCity LLC",
-    iban: "UA12345678901234567890123456",
+    iban: "UA09123456789012345678901234567",
     paymentLink: "https://pay.example/slotcity",
     instructions: "Include your deposit reference.",
     active: true
