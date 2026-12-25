@@ -36,6 +36,10 @@ export function DepositModal() {
   const [paymentProvider, setPaymentProvider] = useState(paymentMethods[0].provider);
   const [payerName, setPayerName] = useState("");
   const [payerPhone, setPayerPhone] = useState("");
+  const [senderLast4, setSenderLast4] = useState("");
+  const [paymentInstructions, setPaymentInstructions] = useState<{
+    beneficiaryLabel: string; iban: string | null; paymentLink: string | null; instructions: string;
+  } | null>(null);
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +52,15 @@ export function DepositModal() {
       setCreatedDepositId(null);
       return;
     }
+
+    void fetch("/api/account/payment-instructions", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const payload = await response.json();
+        return payload.instructions ?? null;
+      })
+      .then((value) => setPaymentInstructions(value))
+      .catch(() => setPaymentInstructions(null));
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -84,6 +97,7 @@ export function DepositModal() {
         payerName,
         payerEmail,
         payerPhone,
+        senderLast4,
         notes
       });
 
@@ -203,6 +217,16 @@ export function DepositModal() {
             </div>
 
             <div className="slotcity-deposit-grid">
+              {paymentInstructions ? (
+                <section className="slotcity-deposit-panel slotcity-deposit-payment-details">
+                  <span className="slotcity-section-kicker">Реквізити для переказу</span>
+                  <strong>{paymentInstructions.beneficiaryLabel}</strong>
+                  {paymentInstructions.iban ? <p>IBAN: <b>{paymentInstructions.iban}</b></p> : null}
+                  {paymentInstructions.paymentLink ? <p><a href={paymentInstructions.paymentLink} target="_blank" rel="noreferrer">Відкрити захищене посилання на оплату</a></p> : null}
+                  {paymentInstructions.instructions ? <p>{paymentInstructions.instructions}</p> : null}
+                  <p>Після переказу вкажіть останні чотири цифри картки відправника.</p>
+                </section>
+              ) : null}
               <section className="slotcity-deposit-panel">
                 <span className="slotcity-section-kicker">Платник</span>
                 <label className="slotcity-registration-field">
@@ -217,6 +241,19 @@ export function DepositModal() {
                 <label className="slotcity-registration-field">
                   <span>Email</span>
                   <input type="email" value={payerEmail} disabled />
+                </label>
+                <label className="slotcity-registration-field">
+                  <span>Останні 4 цифри картки відправника</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={4}
+                    pattern="[0-9]{4}"
+                    value={senderLast4}
+                    onChange={(event) => setSenderLast4(event.target.value.replace(/\\D/g, "").slice(0, 4))}
+                    placeholder="1234"
+                  />
                 </label>
                 <label className="slotcity-registration-field">
                   <span>Телефон</span>
