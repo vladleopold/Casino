@@ -205,6 +205,7 @@ export async function createRemoteDepositRequest(input: {
   payerName?: string;
   payerEmail?: string;
   payerPhone?: string;
+  senderLast4?: string;
   notes?: string;
   idempotencyKey?: string;
 }) {
