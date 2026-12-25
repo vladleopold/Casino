@@ -51,7 +51,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
           >
             <span>✕</span>
           </button>
-          <Image src="/slotcity/brand/logo.svg" alt="Free SlotCity" width={90} height={28} sizes="90px" className="slotcity-sidebar-logo" />
+          <Image src="/slotcity/brand/logo.svg" alt="Free SlotCity" width={128} height={35} sizes="90px" className="slotcity-sidebar-logo" />
           {isAuthenticated ? (
             <div className="slotcity-sidebar-user-id">
               <span>ID: {account?.userId}</span>
