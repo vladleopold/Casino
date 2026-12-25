@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Слоти без реєстрації та KYC? Умови гри | Free SlotCity",
     description:
-      "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
+      "Free SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
     url: "/",
     type: "website"
   }
@@ -720,7 +720,7 @@ export default async function HomePage() {
 
       <footer className="slotcity-footer" data-block-id="home-footer" data-block-name="Footer">
         <div className="slotcity-footer-brand">
-          <strong>Slot City Casino</strong>
+          <strong>Free SlotCity</strong>
           <p>
             Онлайн казино SlotCity це понад 7000 ігрових автоматів, live-казино, бонуси,
             турніри та ліцензований формат гри для України.
