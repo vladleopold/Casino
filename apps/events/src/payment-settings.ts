@@ -70,3 +70,17 @@ export function verifyBankSignature(secret: string | undefined, body: unknown, h
   const supplied = Buffer.from(match[1], "hex");
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
+
+export function canManuallyMatchBankDeposit(
+  bankEvent: { amountMinor: number; currency: string; senderLast4: string; occurredAt: string | Date },
+  deposit: { amount: number; currency: string; senderLast4?: string | null; createdAt: string | Date }
+) {
+  const eventTime = new Date(bankEvent.occurredAt).getTime();
+  const depositTime = new Date(deposit.createdAt).getTime();
+  return Number.isSafeInteger(bankEvent.amountMinor) &&
+    Number.isFinite(eventTime) && Number.isFinite(depositTime) &&
+    Math.round(deposit.amount * 100) === bankEvent.amountMinor &&
+    deposit.currency === bankEvent.currency &&
+    deposit.senderLast4 === bankEvent.senderLast4 &&
+    Math.abs(eventTime - depositTime) <= 30 * 60 * 1000;
+}
