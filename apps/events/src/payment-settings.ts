@@ -56,7 +56,10 @@ export function normalizePaymentInstructions(input: PaymentInstructionsInput): P
 }
 
 export function isServiceKeyAuthorized(configuredKey: string | undefined, suppliedKey: unknown) {
-  return Boolean(configuredKey && typeof suppliedKey === "string" && suppliedKey === configuredKey);
+  if (!configuredKey || typeof suppliedKey !== "string") return false;
+  const expected = Buffer.from(configuredKey, "utf8");
+  const supplied = Buffer.from(suppliedKey, "utf8");
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
 export function verifyBankSignature(secret: string | undefined, body: unknown, header: unknown) {
