@@ -154,6 +154,15 @@ export function BankStatementEventsPanel() {
                           onClick={async () => {
                             const depositId = selectedDeposits[event.externalId];
                             if (!depositId) return;
+                            const selectedDeposit = pendingDeposits.find((item) => item.depositId === depositId);
+                            if (!selectedDeposit) {
+                              setMessage("Заявка більше не доступна. Оновіть список.");
+                              return;
+                            }
+                            const confirmed = window.confirm(
+                              `Підтвердити зарахування ${formatAmount(event.amountMinor, event.currency)}?\\n\\nБанківська операція: ${event.externalId}\\nЗаявка: ${depositId}\\nВідправник: •••• ${event.senderLast4}\\nСума заявки: ${selectedDeposit.amount} ${selectedDeposit.currency}\\n\\nПеревірте фактичне надходження у банківській виписці. Після підтвердження кошти буде зараховано на баланс.`
+                            );
+                            if (!confirmed) return;
                             setWorkingId(event.externalId);
                             setMessage("");
                             try {
