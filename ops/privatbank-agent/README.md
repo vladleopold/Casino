@@ -48,3 +48,21 @@ Never place API tokens or real bank statements in Git. Keep the bank integration
 PrivatBank documents AutoClient API access under Privat24 for Business → Accounting and Reports → Integration (AutoClient) → API. Availability and payment permissions depend on the bank's customer type and agreement. Use only credentials issued for the business account and the API scope explicitly approved by the bank.
 
 Reference: https://www.privatbank.com.ua/business/intehratsiya
+
+## Reconciliation rules (classification only)
+
+`reconciliation.py` contains a conservative, deterministic classifier used by
+the next server-integration stage. A transaction is classified as a candidate
+match only when amount (in minor units), currency, sender last four digits,
+and transaction/request timestamps all match within a 30-minute window.
+Exactly one candidate is required. Multiple candidates become `review`;
+zero candidates become `unmatched`. Only pending deposit requests are eligible.
+
+This helper does **not** approve a deposit, credit a wallet, or write to the
+database. The production endpoint must still enforce a unique immutable bank
+transaction ID, lock the deposit row, re-check its pending status, and commit
+the bank-event record plus ledger credit in the same database transaction.
+The sender's last four digits are a supporting signal, never proof by themselves.
+
+Run the classifier tests with:
+`python3 -m unittest discover -s ops/privatbank-agent -p 'test_*.py'`.
