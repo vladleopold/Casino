@@ -71,6 +71,10 @@ normalizes amount to integer minor units, and matches on amount, currency,
 sender last four, and bounded time window. A unique match may be credited once;
 zero or multiple matches are queued for review. Store the bank transaction ID
 and a redacted metadata snapshot in the audit record.
+The super-admin dashboard exposes a filtered bank-event queue for received,
+matched, review, and unmatched statuses. The queue is read-only at this stage:
+ambiguous and unmatched events are not credited automatically.
+
 
 ## AI operations agent
 
@@ -87,5 +91,6 @@ Run the events unit tests and compile check from the repository root:
 
 - `corepack pnpm --filter events test`
 - `corepack pnpm --filter events build`
+- `python3 -m unittest discover -s ops/privatbank-agent -p 'test_*.py'`
 
-The Platform CI workflow runs both the events build and the finance helper tests.
+The Platform CI workflow runs web typecheck/build, events build/tests, and the Python statement-agent tests.
