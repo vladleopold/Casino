@@ -2,7 +2,7 @@ import {
   hasFinanceAdminServiceConfig,
   resolveFinanceAdminUser,
   resolveFinanceAdminUsers
-} from "./finance-admin-policy.js";
+} from "./finance-admin-policy";
 
 const AUTH_API_URL = process.env.AUTH_API_URL?.trim().replace(/\/$/, "");
 const AUTH_SERVICE_API_KEY = process.env.AUTH_SERVICE_API_KEY?.trim();
