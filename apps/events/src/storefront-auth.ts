@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 import { syncUserToDirectusMirror } from "./directus-user-mirror.js";
-import { normalizePaymentInstructions, type PaymentInstructions, type PaymentInstructionsInput } from "./payment-settings.js";
+import { canManuallyMatchBankDeposit, normalizePaymentInstructions, type PaymentInstructions, type PaymentInstructionsInput } from "./payment-settings.js";
 
 export interface StorefrontUser {
   userId: string;
@@ -1456,12 +1456,17 @@ export async function manuallyMatchBankStatementEvent(input: {
     if (!deposit) throw new Error("deposit_not_found");
     if (deposit.status !== "pending") throw new Error("deposit_not_pending");
 
-    const amountMinor = Number(event.amount_minor);
-    const eventTime = new Date(event.occurred_at).getTime();
-    const depositTime = new Date(deposit.created_at).getTime();
-    if (!Number.isSafeInteger(amountMinor) || Number(deposit.amount) * 100 !== amountMinor ||
-        deposit.currency !== event.currency || deposit.sender_last4 !== event.sender_last4 ||
-        Math.abs(eventTime - depositTime) > 30 * 60 * 1000) {
+    if (!canManuallyMatchBankDeposit({
+      amountMinor: Number(event.amount_minor),
+      currency: event.currency,
+      senderLast4: event.sender_last4,
+      occurredAt: event.occurred_at
+    }, {
+      amount: Number(deposit.amount),
+      currency: deposit.currency,
+      senderLast4: deposit.sender_last4,
+      createdAt: deposit.created_at
+    })) {
       throw new Error("manual_match_fields_do_not_match");
     }
 
