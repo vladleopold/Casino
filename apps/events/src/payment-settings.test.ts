@@ -6,7 +6,7 @@ import { normalizePaymentInstructions } from "./payment-settings.js";
 test("normalizes merchant payment instructions and preserves public text", () => {
   const result = normalizePaymentInstructions({
     beneficiaryLabel: "  SlotCity LLC ",
-    iban: " ua12 3456 7890 1234 5678 9012 3456 ",
+    iban: " ua09 1234 5678 9012 3456 7890 1234 567 ",
     paymentLink: " https://pay.example/slotcity ",
     instructions: " Include your deposit reference. ",
     active: true
