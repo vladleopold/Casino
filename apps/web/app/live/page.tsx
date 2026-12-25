@@ -14,11 +14,11 @@ import { SiteFooter } from "../components/site-footer";
 
 export const metadata: Metadata = {
   title: "Live casino онлайн — ігри з дилерами",
-  description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
+  description: "Відкривайте live casino у Free SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
   alternates: { canonical: "/live" },
   openGraph: {
-    title: "Live casino онлайн — ігри з дилерами | SlotCity",
-    description: "Відкривайте live casino у SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
+    title: "Live casino онлайн — ігри з дилерами | Free SlotCity",
+    description: "Відкривайте live casino у Free SlotCity: столи з дилерами, рулетка, карткові ігри та добірки популярних live-ігор. Відповідальна гра. 21+.",
     url: "/live",
     type: "website"
   }
