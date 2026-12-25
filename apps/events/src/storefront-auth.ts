@@ -1283,6 +1283,7 @@ export async function importBankStatementTransactions(transactions: BankStatemen
   const pool = getPool();
   const client = await pool.connect();
   const summary = { accepted: 0, matched: 0, review: 0, unmatched: 0, duplicates: 0 };
+  const changedUsers: StorefrontUser[] = [];
 
   try {
     await client.query("BEGIN");
@@ -1346,7 +1347,7 @@ export async function importBankStatementTransactions(transactions: BankStatemen
         continue;
       }
 
-      const { entry } = await writeLedgerEntry(client, {
+      const { entry, user } = await writeLedgerEntry(client, {
         userId: deposit.user_id,
         amount: Number(deposit.amount),
         direction: "credit",
@@ -1368,9 +1369,14 @@ export async function importBankStatementTransactions(transactions: BankStatemen
            ledger_entry_id=$3, processed_at=NOW() WHERE external_id=$1`,
         [tx.externalId, deposit.deposit_id, entry.entryId]
       );
+      changedUsers.push(user);
       summary.matched += 1;
     }
     await client.query("COMMIT");
+    for (const user of changedUsers) {
+      try { await syncMirror(user); }
+      catch (error) { console.error("Bank-reconciled balance mirror sync failed", error); }
+    }
     return summary;
   } catch (error) {
     await client.query("ROLLBACK");
