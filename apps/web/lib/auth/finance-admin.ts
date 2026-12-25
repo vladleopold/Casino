@@ -1,7 +1,11 @@
 const AUTH_API_URL = process.env.AUTH_API_URL?.trim().replace(/\/$/, "");
 const AUTH_SERVICE_API_KEY = process.env.AUTH_SERVICE_API_KEY?.trim();
 
-import { resolveFinanceAdminUser, resolveFinanceAdminUsers } from "./finance-admin-policy.js";
+import {
+  hasFinanceAdminServiceConfig,
+  resolveFinanceAdminUser,
+  resolveFinanceAdminUsers
+} from "./finance-admin-policy.js";
 
 export interface FinanceAdminUser {
   adminId: string;
@@ -25,15 +29,13 @@ async function authAdminRequest<T>(
     body?: Record<string, unknown>;
   } = {}
 ) {
-  if (!AUTH_API_URL) {
-    throw new Error("AUTH_API_URL is not configured.");
+  if (!hasFinanceAdminServiceConfig(AUTH_API_URL, AUTH_SERVICE_API_KEY)) {
+    throw new Error("Finance admin service URL and API key must be configured.");
   }
 
-  const headers: Record<string, string> = {};
-
-  if (AUTH_SERVICE_API_KEY) {
-    headers["x-auth-service-key"] = AUTH_SERVICE_API_KEY;
-  }
+  const headers: Record<string, string> = {
+    "x-auth-service-key": AUTH_SERVICE_API_KEY!
+  };
 
   if (options.body) {
     headers["content-type"] = "application/json";
