@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { normalizePaymentInstructions } from "./payment-settings.js";
+import { isServiceKeyAuthorized, normalizePaymentInstructions } from "./payment-settings.js";
 
 test("normalizes merchant payment instructions and preserves public text", () => {
   const result = normalizePaymentInstructions({
@@ -42,4 +42,11 @@ test("requires a beneficiary label and one usable payment destination", () => {
     instructions: "Use the reference.",
     active: true
   }), /payment_destination_required/);
+});
+
+test("finance service access fails closed when the server key is missing", () => {
+  assert.equal(isServiceKeyAuthorized(undefined, undefined), false);
+  assert.equal(isServiceKeyAuthorized("server-secret", undefined), false);
+  assert.equal(isServiceKeyAuthorized("server-secret", "wrong"), false);
+  assert.equal(isServiceKeyAuthorized("server-secret", "server-secret"), true);
 });
