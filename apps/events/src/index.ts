@@ -284,11 +284,7 @@ function hasActivityAccess(headers: Record<string, unknown>) {
 }
 
 function hasAuthServiceAccess(headers: Record<string, unknown>) {
-  if (!AUTH_SERVICE_API_KEY) {
-    return true;
-  }
-
-  return headers["x-auth-service-key"] === AUTH_SERVICE_API_KEY;
+  return isServiceKeyAuthorized(AUTH_SERVICE_API_KEY, headers["x-auth-service-key"]);
 }
 
 const paymentInstructionsSchema = z.object({
