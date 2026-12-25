@@ -74,7 +74,7 @@ export function DepositModal() {
       setError("Вкажіть коректну суму поповнення.");
       return;
     }
-    if (!/^\\d{4}$/.test(senderLast4)) {
+    if (!/^\d{4}$/.test(senderLast4)) {
       setError("Вкажіть останні чотири цифри картки, з якої зроблено переказ.");
       return;
     }
@@ -243,7 +243,7 @@ export function DepositModal() {
                     maxLength={4}
                     pattern="[0-9]{4}"
                     value={senderLast4}
-                    onChange={(event) => setSenderLast4(event.target.value.replace(/\\D/g, "").slice(0, 4))}
+                    onChange={(event) => setSenderLast4(event.target.value.replace(/\D/g, "").slice(0, 4))}
                     placeholder="1234"
                   />
                 </label>
