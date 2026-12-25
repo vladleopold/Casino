@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
+import { DeferredImage } from "./deferred-image";
 import type { PromoSliderSlideContent } from "@slotcity/cms-sdk";
 import { TrackedLink } from "./tracked-link";
 import { Reveal } from "./reveal";
@@ -49,15 +49,16 @@ export function PromotionSlider({ slides }: { slides: PromoSliderSlideContent[] 
                 }
               }}
             >
-              <Image
-                src={slide.image}
-                alt={slide.title}
-                fill
-                priority={index === currentIndex}
-                quality={55}
-                sizes="(max-width: 920px) 100vw, 760px"
-                className="slotcity-promo-image"
-              />
+              {index === currentIndex ? (
+                <DeferredImage
+                  src={slide.image}
+                  alt={slide.title}
+                  fill
+                  quality={50}
+                  sizes="(max-width: 920px) 100vw, 760px"
+                  className="slotcity-promo-image"
+                />
+              ) : null}
               <div className="slotcity-promo-overlay" />
               <div className="slotcity-promo-content">
                 <Reveal delay={0.1}>
