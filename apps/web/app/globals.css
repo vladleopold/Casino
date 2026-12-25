@@ -9487,15 +9487,13 @@ a {
 /* Keep reveal effects lightweight and never hide above-the-fold content. */
 .slotcity-reveal {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
-  transition-property: opacity, transform;
+  transition-property: opacity;
   transition-duration: 550ms;
   transition-timing-function: ease-out;
 }
 
 .slotcity-reveal.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
