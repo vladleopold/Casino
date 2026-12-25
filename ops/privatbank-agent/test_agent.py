@@ -1,6 +1,8 @@
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 MODULE = Path(__file__).with_name("agent.py")
 SPEC = importlib.util.spec_from_file_location("slotcity_bank_agent", MODULE)
@@ -49,6 +51,32 @@ class StatementNormalizationTests(unittest.TestCase):
             agent.serialize_payload(payload),
             '{"transactions":[{"externalId":"tx-1","description":"Переказ"}]}'.encode("utf-8"),
         )
+
+    def test_outgoing_rows_without_sender_card_are_ignored(self):
+        with tempfile.TemporaryDirectory() as directory:
+            statement = Path(directory) / "outgoing.csv"
+            statement.write_text(
+                "transaction_id,amount,currency,occurred_at,direction\\n"
+                "debit-1,50.00,UAH,2026-12-25T10:00:00+02:00,debit\\n",
+                encoding="utf-8",
+            )
+            with patch.object(agent, "signed_post") as signed_post:
+                agent.process_file(statement, "https://example.test/import", "secret")
+                signed_post.assert_not_called()
+
+    def test_invalid_incoming_row_is_not_silently_discarded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            statement = Path(directory) / "invalid.csv"
+            statement.write_text(
+                "transaction_id,amount,currency,sender_card,occurred_at,direction\\n"
+                "bad-1,50.00,UAH,,2026-12-25T10:00:00+02:00,credit\\n",
+                encoding="utf-8",
+            )
+            with patch.object(agent, "signed_post") as signed_post:
+                with self.assertRaisesRegex(ValueError, "statement_contains_invalid_rows"):
+                    agent.process_file(statement, "https://example.test/import", "secret")
+                signed_post.assert_not_called()
+                self.assertTrue(statement.exists())
 
     def test_missing_transaction_id_is_rejected(self):
         row = {
