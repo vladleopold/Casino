@@ -92,6 +92,7 @@ interface StorefrontDepositRequestRow {
   payer_name: string | null;
   payer_email: string | null;
   payer_phone: string | null;
+  sender_last4: string | null;
   notes: string | null;
   idempotency_key: string;
   approved_ledger_entry_id: string | null;
@@ -135,6 +136,7 @@ export interface StorefrontDepositRequest {
   payerName?: string | null;
   payerEmail?: string | null;
   payerPhone?: string | null;
+  senderLast4?: string | null;
   notes?: string | null;
   idempotencyKey: string;
   approvedLedgerEntryId?: string | null;
@@ -283,6 +285,7 @@ function mapDepositRequest(row: StorefrontDepositRequestRow): StorefrontDepositR
     payerName: row.payer_name,
     payerEmail: row.payer_email,
     payerPhone: row.payer_phone,
+    senderLast4: row.sender_last4,
     notes: row.notes,
     idempotencyKey: row.idempotency_key,
     approvedLedgerEntryId: row.approved_ledger_entry_id,
@@ -422,6 +425,7 @@ async function ensureSchema() {
           payer_name TEXT,
           payer_email TEXT,
           payer_phone TEXT,
+          sender_last4 CHAR(4),
           notes TEXT,
           idempotency_key TEXT NOT NULL UNIQUE,
           approved_ledger_entry_id TEXT REFERENCES storefront_balance_ledger (entry_id),
@@ -433,6 +437,10 @@ async function ensureSchema() {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+      `);
+
+      await pool.query(`
+        ALTER TABLE storefront_deposit_requests ADD COLUMN IF NOT EXISTS sender_last4 CHAR(4);
       `);
 
       await pool.query(`
@@ -985,6 +993,7 @@ export async function createDepositRequest(input: {
   payerName?: string;
   payerEmail?: string;
   payerPhone?: string;
+  senderLast4?: string;
   notes?: string;
   idempotencyKey?: string;
 }) {
@@ -1012,13 +1021,14 @@ export async function createDepositRequest(input: {
         payer_name,
         payer_email,
         payer_phone,
+        sender_last4,
         notes,
         idempotency_key,
         created_at,
         updated_at
       )
       VALUES (
-        $1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9, $10, $11, NOW(), NOW()
+        $1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9, $10, $11, $12, NOW(), NOW()
       )
       RETURNING *
     `,
@@ -1032,6 +1042,7 @@ export async function createDepositRequest(input: {
       normalizeOptionalText(input.payerName),
       payerEmail,
       normalizeOptionalText(input.payerPhone),
+      input.senderLast4 && /^\\d{4}$/.test(input.senderLast4) ? input.senderLast4 : null,
       normalizeOptionalText(input.notes),
       idempotencyKey
     ]
