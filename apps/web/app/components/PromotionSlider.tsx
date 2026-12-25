@@ -54,6 +54,8 @@ export function PromotionSlider({ slides }: { slides: PromoSliderSlideContent[] 
                 alt={slide.title}
                 fill
                 priority={index === currentIndex}
+                quality={50}
+                sizes="(max-width: 920px) 100vw, 760px"
                 className="slotcity-promo-image"
               />
               <div className="slotcity-promo-overlay" />
