@@ -9,7 +9,7 @@ export async function SiteFooter({ route = "home" }: { route?: string }) {
     <>
       <section className="slotcity-shared-footer">
         <div className="slotcity-shared-footer-lead">
-          <span className="slotcity-section-kicker">SlotCity</span>
+          <span className="slotcity-section-kicker">Free SlotCity</span>
           <h2>{footerBrand.title}</h2>
           <p>{footerBrand.body}</p>
         </div>
