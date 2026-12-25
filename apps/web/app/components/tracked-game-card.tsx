@@ -42,7 +42,7 @@ export function TrackedGameCard({
       }}
     >
       <div className="slotcity-game-media">
-        <Image src={image} alt={title} fill sizes="(max-width: 768px) 40vw, 180px" />
+        <Image src={image} alt={title} fill quality={65} sizes="(max-width: 768px) 40vw, 180px" />
         {rank ? <div className="slotcity-rank-badge">{rank}</div> : null}
       </div>
       <div className="slotcity-game-copy">
