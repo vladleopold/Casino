@@ -28,7 +28,7 @@ function CarouselTrack({
           title={`${item.rank ?? String(index + 1)}. ${item.title}`}
         >
           <div className="slotcity-top10-chip-media">
-            <Image src={item.image} alt={item.title} fill sizes="164px" />
+            <Image src={item.image} alt={item.title} fill quality={65} sizes="164px" />
             <span className="slotcity-top10-chip-rank">{item.rank ?? String(index + 1)}</span>
           </div>
           <span className="slotcity-sr-only">{item.title}</span>
