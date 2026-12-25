@@ -507,6 +507,17 @@ async function ensureSchema() {
       `);
 
       await pool.query(`
+        CREATE TABLE IF NOT EXISTS storefront_bank_reconciliation_audit (
+          audit_id TEXT PRIMARY KEY,
+          external_id TEXT NOT NULL REFERENCES storefront_bank_statement_events(external_id),
+          deposit_id TEXT NOT NULL REFERENCES storefront_deposit_requests(deposit_id),
+          actor_email TEXT NOT NULL,
+          action TEXT NOT NULL CHECK (action IN ('manual_match','manual_reject')),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+
+      await pool.query(`
         CREATE TABLE IF NOT EXISTS storefront_payment_instructions (
           settings_id BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (settings_id = TRUE),
           beneficiary_label TEXT NOT NULL,
@@ -1331,70 +1342,14 @@ export async function importBankStatementTransactions(transactions: BankStatemen
       if (!inserted.rowCount) { summary.duplicates += 1; continue; }
       summary.accepted += 1;
 
-      const candidates = await client.query<StorefrontDepositRequestRow>(
-        `SELECT * FROM storefront_deposit_requests
-         WHERE status = 'pending'
-           AND amount::bigint * 100 = $1
-           AND currency = $2
-           AND sender_last4 = $3
-           AND created_at BETWEEN $4::timestamptz - INTERVAL '30 minutes'
-                              AND $4::timestamptz + INTERVAL '30 minutes'
-         ORDER BY created_at ASC
-         FOR UPDATE`,
-        [tx.amountMinor, tx.currency, tx.senderLast4, tx.occurredAt]
-      );
-
-      if (candidates.rows.length !== 1) {
-        const status = candidates.rows.length > 1 ? "review" : "unmatched";
-        await client.query(
-          `UPDATE storefront_bank_statement_events SET status=$2, processed_at=NOW()
-           WHERE external_id=$1`,
-          [tx.externalId, status]
-        );
-        summary[status] += 1;
-        continue;
-      }
-
-      const deposit = candidates.rows[0];
-      const changed = await client.query(
-        `UPDATE storefront_deposit_requests SET status='approved',
-           approved_by='privatbank-auto-reconciliation', approved_at=NOW(), updated_at=NOW()
-         WHERE deposit_id=$1 AND status='pending' RETURNING deposit_id`,
-        [deposit.deposit_id]
-      );
-      if (!changed.rowCount) {
-        await client.query(
-          `UPDATE storefront_bank_statement_events SET status='review', processed_at=NOW()
-           WHERE external_id=$1`, [tx.externalId]
-        );
-        summary.review += 1;
-        continue;
-      }
-
-      const { entry, user } = await writeLedgerEntry(client, {
-        userId: deposit.user_id,
-        amount: Number(deposit.amount),
-        direction: "credit",
-        entryType: "deposit",
-        source: "privatbank_statement",
-        referenceId: deposit.deposit_id,
-        paymentMethod: deposit.payment_method,
-        paymentProvider: "privatbank-autoclient",
-        description: "Bank transfer reconciled from statement",
-        meta: { externalBankTransactionId: tx.externalId, senderLast4: tx.senderLast4 },
-        createdBy: "privatbank-auto-reconciliation"
-      });
+      // Import is deliberately review-only. A bank statement row never credits a wallet
+      // until a super-admin explicitly selects and confirms the matching deposit.
       await client.query(
-        `UPDATE storefront_deposit_requests SET approved_ledger_entry_id=$2
-         WHERE deposit_id=$1`, [deposit.deposit_id, entry.entryId]
+        `UPDATE storefront_bank_statement_events SET status='review', processed_at=NOW()
+         WHERE external_id=$1`,
+        [tx.externalId]
       );
-      await client.query(
-        `UPDATE storefront_bank_statement_events SET status='matched', deposit_id=$2,
-           ledger_entry_id=$3, processed_at=NOW() WHERE external_id=$1`,
-        [tx.externalId, deposit.deposit_id, entry.entryId]
-      );
-      changedUsers.push(user);
-      summary.matched += 1;
+      summary.review += 1;
     }
     await client.query("COMMIT");
     for (const user of changedUsers) {
@@ -1472,6 +1427,82 @@ export async function listBankStatementEvents(input?: {
     receivedAt: toIsoString(row.received_at) ?? "",
     processedAt: toIsoString(row.processed_at)
   }));
+}
+
+export async function manuallyMatchBankStatementEvent(input: {
+  externalId: string;
+  depositId: string;
+  approvedBy: string;
+}) {
+  await ensureSchema();
+  const client = await getPool().connect();
+  let changedUser: StorefrontUser | null = null;
+  try {
+    await client.query("BEGIN");
+    const eventResult = await client.query<{
+      external_id: string; amount_minor: string | number; currency: string;
+      sender_last4: string; occurred_at: Date; status: string; deposit_id: string | null;
+    }>(`SELECT external_id, amount_minor, currency, sender_last4, occurred_at, status, deposit_id
+        FROM storefront_bank_statement_events WHERE external_id=$1 FOR UPDATE`, [input.externalId]);
+    const event = eventResult.rows[0];
+    if (!event) throw new Error("bank_event_not_found");
+    if (event.status === "matched" || event.deposit_id) throw new Error("bank_event_already_resolved");
+    if (!["review", "unmatched", "received"].includes(event.status)) throw new Error("bank_event_not_reviewable");
+
+    const depositResult = await client.query<StorefrontDepositRequestRow>(
+      `SELECT * FROM storefront_deposit_requests WHERE deposit_id=$1 FOR UPDATE`, [input.depositId]
+    );
+    const deposit = depositResult.rows[0];
+    if (!deposit) throw new Error("deposit_not_found");
+    if (deposit.status !== "pending") throw new Error("deposit_not_pending");
+
+    const amountMinor = Number(event.amount_minor);
+    const eventTime = new Date(event.occurred_at).getTime();
+    const depositTime = new Date(deposit.created_at).getTime();
+    if (!Number.isSafeInteger(amountMinor) || Number(deposit.amount) * 100 !== amountMinor ||
+        deposit.currency !== event.currency || deposit.sender_last4 !== event.sender_last4 ||
+        Math.abs(eventTime - depositTime) > 30 * 60 * 1000) {
+      throw new Error("manual_match_fields_do_not_match");
+    }
+
+    const { entry, user } = await writeLedgerEntry(client, {
+      userId: deposit.user_id, amount: Number(deposit.amount), direction: "credit",
+      entryType: "deposit", source: "manual_bank_reconciliation",
+      referenceId: deposit.deposit_id, paymentMethod: deposit.payment_method,
+      paymentProvider: "privatbank-autoclient",
+      description: "Deposit manually confirmed against bank statement",
+      meta: { externalBankTransactionId: event.external_id, senderLast4: event.sender_last4 },
+      createdBy: input.approvedBy
+    });
+    await client.query(
+      `UPDATE storefront_deposit_requests SET status='approved', approved_by=$2,
+         approved_at=NOW(), approved_ledger_entry_id=$3, updated_at=NOW()
+       WHERE deposit_id=$1 AND status='pending'`,
+      [deposit.deposit_id, input.approvedBy, entry.entryId]
+    );
+    await client.query(
+      `UPDATE storefront_bank_statement_events SET status='matched', deposit_id=$2,
+         ledger_entry_id=$3, processed_at=NOW() WHERE external_id=$1`,
+      [event.external_id, deposit.deposit_id, entry.entryId]
+    );
+    await client.query(
+      `INSERT INTO storefront_bank_reconciliation_audit (audit_id, external_id, deposit_id, actor_email, action)
+       VALUES ($1,$2,$3,$4,'manual_match')`,
+      [buildId("bankaudit"), event.external_id, deposit.deposit_id, input.approvedBy]
+    );
+    changedUser = user;
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  if (changedUser) {
+    try { await syncMirror(changedUser); }
+    catch (error) { console.error("Manual bank reconciliation mirror sync failed", error); }
+  }
+  return { ok: true };
 }
 
 export async function getPaymentInstructions(): Promise<PaymentInstructions | null> {
