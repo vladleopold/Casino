@@ -34,7 +34,7 @@ export function PromotionSlider({ slides }: { slides: PromoSliderSlideContent[] 
         className="slotcity-promo-track"
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
       >
-        {slides.map((slide) => (
+        {slides.map((slide, index) => (
           <div key={slide.id} className="slotcity-promo-slide">
             <TrackedLink
               href={slide.href}
@@ -53,7 +53,8 @@ export function PromotionSlider({ slides }: { slides: PromoSliderSlideContent[] 
                 src={slide.image}
                 alt={slide.title}
                 fill
-                priority
+                priority={index === 0}
+                sizes="(max-width: 920px) 100vw, 1200px"
                 className="slotcity-promo-image"
               />
               <div className="slotcity-promo-overlay" />
