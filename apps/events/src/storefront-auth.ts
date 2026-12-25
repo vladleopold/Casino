@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 import { syncUserToDirectusMirror } from "./directus-user-mirror.js";
-import { canManuallyMatchBankDeposit, normalizePaymentInstructions, type PaymentInstructions, type PaymentInstructionsInput } from "./payment-settings.js";
+import { buildBankStatementListQuery, canManuallyMatchBankDeposit, normalizePaymentInstructions, type PaymentInstructions, type PaymentInstructionsInput } from "./payment-settings.js";
 
 export interface StorefrontUser {
   userId: string;
@@ -1386,14 +1386,7 @@ export async function listBankStatementEvents(input?: {
   limit?: number;
 }): Promise<BankStatementEvent[]> {
   await ensureSchema();
-  const limit = clampListLimit(input?.limit ?? 80);
-  const params: unknown[] = [];
-  const filters: string[] = [];
-  if (input?.status && input.status !== "all") {
-    params.push(input.status);
-    filters.push(`status = ${params.length}`);
-  }
-  params.push(limit);
+  const query = buildBankStatementListQuery(input?.status, input?.limit ?? 80);
   const result = await getPool().query<{
     external_id: string;
     amount_minor: string | number;
@@ -1410,10 +1403,8 @@ export async function listBankStatementEvents(input?: {
     SELECT external_id, amount_minor, currency, sender_last4, occurred_at,
            description, status, deposit_id, ledger_entry_id, received_at, processed_at
     FROM storefront_bank_statement_events
-    ${filters.length ? `WHERE ${filters.join(" AND ")}` : ""}
-    ORDER BY received_at DESC
-    LIMIT ${params.length}
-  `, params);
+    ${query.sql}
+  `, query.params);
   return result.rows.map((row) => ({
     externalId: row.external_id,
     amountMinor: Number(row.amount_minor),
