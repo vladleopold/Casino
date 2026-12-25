@@ -129,7 +129,7 @@ export default async function LivePage() {
             fill
             priority
             fetchPriority="high"
-            quality={55}
+            quality={50}
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
@@ -245,6 +245,7 @@ export default async function LivePage() {
           src="/slotcity/assets/tournaments/lucky-season-promo-desktop.webp"
           alt="Live return promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-banner-art"
         />
@@ -298,6 +299,7 @@ export default async function LivePage() {
           src="/slotcity/assets/promos/city-vip-slider.webp"
           alt="VIP live promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-partner-art"
         />
