@@ -145,8 +145,8 @@ export function DepositModal() {
               ID заявки: <strong>{createdDepositId}</strong>
             </p>
             <p>
-              Після підтвердження оператором сума з’явиться на балансі, а запис потрапить у
-              журнал транзакцій і в mirror користувача.
+              Після звірки банківської виписки сума буде зарахована автоматично лише за однозначного
+              збігу. Неоднозначні платежі перевіряються оператором.
             </p>
             <div className="slotcity-deposit-modal-actions">
               <Link href="/my-city" className="slotcity-cta slotcity-cta-primary" onClick={closeDepositModal}>
