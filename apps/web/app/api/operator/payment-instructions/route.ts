@@ -11,7 +11,7 @@ async function requireSuperAdmin() {
   if (!session?.adminId) return { response: NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 }) };
   if (session.role !== "super_admin") return { response: NextResponse.json({ ok: false, message: "Super admin required." }, { status: 403 }) };
 
-  const baseUrl = process.env.AUTH_API_URL?.trim().replace(/\\/$/, "");
+  const baseUrl = process.env.AUTH_API_URL?.trim().replace(/\/$/, "");
   const serviceKey = process.env.AUTH_SERVICE_API_KEY?.trim();
   if (!baseUrl || !serviceKey) {
     return { response: NextResponse.json({ ok: false, message: "Finance service is not configured." }, { status: 503 }) };
