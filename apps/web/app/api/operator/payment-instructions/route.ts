@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { isOpsApp } from "../../../../../lib/app-kind";
-import { getOpsAdminSession } from "../../../../../lib/auth/ops-session";
+import { isOpsApp } from "../../../../lib/app-kind";
+import { getOpsAdminSession } from "../../../../lib/auth/ops-session";
 
 export const runtime = "nodejs";
 
