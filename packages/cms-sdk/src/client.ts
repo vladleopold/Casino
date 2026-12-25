@@ -416,6 +416,12 @@ function normalizeFooterLinks(
 function normalizeHomeRouteContent(content: HomeRouteContent): HomeRouteContent {
   return {
     ...content,
+    // An empty CMS payload must not erase the built-in game shelves.
+    topSlots: content.topSlots?.length ? content.topSlots : mockHomeRouteContent.topSlots,
+    bonusGames: content.bonusGames?.length ? content.bonusGames : mockHomeRouteContent.bonusGames,
+    liveGames: content.liveGames?.length ? content.liveGames : mockHomeRouteContent.liveGames,
+    monthlyTop: content.monthlyTop?.length ? content.monthlyTop : mockHomeRouteContent.monthlyTop,
+    quickPicks: content.quickPicks?.length ? content.quickPicks : mockHomeRouteContent.quickPicks,
     sideRailItems: normalizeSideRailItems(
       content.sideRailItems,
       mockHomeRouteContent.sideRailItems
