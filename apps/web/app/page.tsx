@@ -140,7 +140,7 @@ export default async function HomePage() {
               src={promo.image}
               alt={promo.title}
               fill
-              quality={55}
+              quality={45}
               sizes="(max-width: 920px) 100vw, 380px"
               className="slotcity-promo-card-image"
             />
@@ -224,7 +224,7 @@ export default async function HomePage() {
           <TrackedLink href="/slots" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "top_slots_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-game-grid">
-          {topSlots.map((game, index) => (
+          {topSlots.slice(0, 10).map((game, index) => (
             <TrackedGameCard
               key={game.id}
               title={game.title}
@@ -244,6 +244,7 @@ export default async function HomePage() {
           src="/slotcity/assets/tournaments/lucky-season-promo-desktop.webp"
           alt="Lucky Season promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-banner-art"
         />
@@ -265,6 +266,7 @@ export default async function HomePage() {
           src="/slotcity/assets/tournaments/spinjoy-spring-desktop.webp"
           alt="Spinjoy spring promo"
           fill
+          quality={50}
           sizes="(max-width: 1200px) 100vw, 1200px"
           className="slotcity-partner-art"
         />
@@ -324,7 +326,7 @@ export default async function HomePage() {
           <TrackedLink href="/live" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "live_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-live-grid">
-          {liveGames.map((game, index) => (
+          {liveGames.slice(0, 6).map((game, index) => (
             <TrackedGameCard
               key={game.id}
               title={game.title}
@@ -355,7 +357,7 @@ export default async function HomePage() {
           <TrackedLink href="/bonuses" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "bonus_games_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-game-grid">
-          {bonusGames.map((game, index) => (
+          {bonusGames.slice(0, 6).map((game, index) => (
             <TrackedGameCard
               key={game.id}
               title={game.title}
