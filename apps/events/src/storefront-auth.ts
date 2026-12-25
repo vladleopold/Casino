@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 import { syncUserToDirectusMirror } from "./directus-user-mirror.js";
+import { normalizePaymentInstructions, type PaymentInstructions, type PaymentInstructionsInput } from "./payment-settings.js";
 
 export interface StorefrontUser {
   userId: string;
@@ -502,6 +503,29 @@ async function ensureSchema() {
           ledger_entry_id TEXT REFERENCES storefront_balance_ledger(entry_id),
           received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           processed_at TIMESTAMPTZ
+        );
+      `);
+
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS storefront_payment_instructions (
+          settings_id BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (settings_id = TRUE),
+          beneficiary_label TEXT NOT NULL,
+          iban TEXT,
+          payment_link TEXT,
+          instructions TEXT NOT NULL DEFAULT '',
+          active BOOLEAN NOT NULL DEFAULT FALSE,
+          updated_by TEXT,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS storefront_payment_settings_audit (
+          audit_id TEXT PRIMARY KEY,
+          action TEXT NOT NULL,
+          actor_email TEXT NOT NULL,
+          snapshot JSONB NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
       `);
 
@@ -1378,6 +1402,81 @@ export async function importBankStatementTransactions(transactions: BankStatemen
       catch (error) { console.error("Bank-reconciled balance mirror sync failed", error); }
     }
     return summary;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+
+export async function getPaymentInstructions(): Promise<PaymentInstructions | null> {
+  await ensureSchema();
+  const pool = getPool();
+  const result = await pool.query<{
+    beneficiary_label: string;
+    iban: string | null;
+    payment_link: string | null;
+    instructions: string;
+    active: boolean;
+  }>(`
+    SELECT beneficiary_label, iban, payment_link, instructions, active
+    FROM storefront_payment_instructions
+    WHERE settings_id = TRUE
+    LIMIT 1
+  `);
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    beneficiaryLabel: row.beneficiary_label,
+    iban: row.iban,
+    paymentLink: row.payment_link,
+    instructions: row.instructions,
+    active: row.active
+  };
+}
+
+export async function updatePaymentInstructions(input: PaymentInstructionsInput & { updatedBy: string }) {
+  const normalized = normalizePaymentInstructions(input);
+  await ensureSchema();
+  const pool = getPool();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query(`
+      INSERT INTO storefront_payment_instructions
+        (settings_id, beneficiary_label, iban, payment_link, instructions, active, updated_by, updated_at)
+      VALUES (TRUE, $1, $2, $3, $4, $5, $6, NOW())
+      ON CONFLICT (settings_id) DO UPDATE SET
+        beneficiary_label = EXCLUDED.beneficiary_label,
+        iban = EXCLUDED.iban,
+        payment_link = EXCLUDED.payment_link,
+        instructions = EXCLUDED.instructions,
+        active = EXCLUDED.active,
+        updated_by = EXCLUDED.updated_by,
+        updated_at = NOW()
+      RETURNING beneficiary_label, iban, payment_link, instructions, active
+    `, [
+      normalized.beneficiaryLabel, normalized.iban, normalized.paymentLink,
+      normalized.instructions, normalized.active, input.updatedBy
+    ]);
+    await client.query(`
+      INSERT INTO storefront_payment_settings_audit (audit_id, action, actor_email, snapshot)
+      VALUES ($1, 'payment_instructions_updated', $2, $3::jsonb)
+    `, [
+      buildId("payaudit"), input.updatedBy,
+      JSON.stringify({ ...normalized, updatedBy: input.updatedBy })
+    ]);
+    await client.query("COMMIT");
+    const row = result.rows[0];
+    return {
+      beneficiaryLabel: row.beneficiary_label,
+      iban: row.iban,
+      paymentLink: row.payment_link,
+      instructions: row.instructions,
+      active: row.active
+    } satisfies PaymentInstructions;
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
