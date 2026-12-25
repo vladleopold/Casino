@@ -304,7 +304,7 @@ export default async function HomePage() {
             id: game.id,
             title: game.title,
             image: game.image,
-            rank: game.rank ?? String(index + 1)
+            rank: String(index + 1)
           }))}
         />
       </Reveal>
