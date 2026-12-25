@@ -413,7 +413,8 @@ export default async function HomePage() {
                     src={game.image}
                     alt={game.title}
                     fill
-                    sizes={isFeatured ? "(max-width: 1232px) 100vw, 1200px" : "(max-width: 768px) 40vw, 180px"}
+                    quality={isFeatured ? 55 : 45}
+                    sizes={isFeatured ? "(max-width: 1232px) 100vw, 1200px" : "(max-width: 768px) 120px, 180px"}
                     className="slotcity-monthly-top-image"
                   />
                   {game.rank ? <div className="slotcity-monthly-top-rank">{game.rank}</div> : null}
