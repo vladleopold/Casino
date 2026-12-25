@@ -128,6 +128,7 @@ export default async function LivePage() {
             fill
             priority
             fetchPriority="high"
+            quality={65}
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
