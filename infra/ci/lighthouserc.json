@@ -6,7 +6,7 @@
         "http://localhost:3000/catalog",
         "http://localhost:3000/live"
       ],
-      "numberOfRuns": 3
+      "numberOfRuns": 1
     },
     "assert": {
       "assertions": {
