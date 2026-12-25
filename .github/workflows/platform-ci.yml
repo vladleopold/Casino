@@ -37,6 +37,9 @@ jobs:
       - name: Test events finance helpers
         run: corepack pnpm --filter events test
 
+      - name: Test PrivatBank statement agent
+        run: python3 -m unittest discover -s ops/privatbank-agent -p 'test_*.py'
+
       - name: Build web
         run: corepack pnpm --filter web build
 
