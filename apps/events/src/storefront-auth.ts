@@ -1411,6 +1411,69 @@ export async function importBankStatementTransactions(transactions: BankStatemen
 }
 
 
+
+export interface BankStatementEvent {
+  externalId: string;
+  amountMinor: number;
+  currency: string;
+  senderLast4: string;
+  occurredAt: string;
+  description?: string | null;
+  status: "received" | "matched" | "review" | "unmatched";
+  depositId?: string | null;
+  ledgerEntryId?: string | null;
+  receivedAt: string;
+  processedAt?: string | null;
+}
+
+export async function listBankStatementEvents(input?: {
+  status?: BankStatementEvent["status"] | "all";
+  limit?: number;
+}): Promise<BankStatementEvent[]> {
+  await ensureSchema();
+  const limit = clampListLimit(input?.limit ?? 80);
+  const params: unknown[] = [];
+  const filters: string[] = [];
+  if (input?.status && input.status !== "all") {
+    params.push(input.status);
+    filters.push(`status = ${params.length}`);
+  }
+  params.push(limit);
+  const result = await getPool().query<{
+    external_id: string;
+    amount_minor: string | number;
+    currency: string;
+    sender_last4: string;
+    occurred_at: Date;
+    description: string | null;
+    status: BankStatementEvent["status"];
+    deposit_id: string | null;
+    ledger_entry_id: string | null;
+    received_at: Date;
+    processed_at: Date | null;
+  }>(`
+    SELECT external_id, amount_minor, currency, sender_last4, occurred_at,
+           description, status, deposit_id, ledger_entry_id, received_at, processed_at
+    FROM storefront_bank_statement_events
+    ${filters.length ? `WHERE ${filters.join(" AND ")}` : ""}
+    ORDER BY received_at DESC
+    LIMIT ${params.length}
+  `, params);
+  return result.rows.map((row) => ({
+    externalId: row.external_id,
+    amountMinor: Number(row.amount_minor),
+    currency: row.currency,
+    senderLast4: row.sender_last4,
+    occurredAt: toIsoString(row.occurred_at) ?? "",
+    description: row.description,
+    status: row.status,
+    depositId: row.deposit_id,
+    ledgerEntryId: row.ledger_entry_id,
+    receivedAt: toIsoString(row.received_at) ?? "",
+    processedAt: toIsoString(row.processed_at)
+  }));
+}
+
 export async function getPaymentInstructions(): Promise<PaymentInstructions | null> {
   await ensureSchema();
   const pool = getPool();
