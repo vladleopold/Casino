@@ -53,6 +53,7 @@ interface DepositRequestPayload {
   payerName?: string;
   payerEmail?: string;
   payerPhone?: string;
+  senderLast4?: string;
   notes?: string;
 }
 
@@ -488,6 +489,7 @@ export function SlotcityAccountProvider({ children }: { children: ReactNode }) {
         payerName: requestPayload.payerName,
         payerEmail: requestPayload.payerEmail,
         payerPhone: requestPayload.payerPhone,
+        senderLast4: requestPayload.senderLast4,
         notes: requestPayload.notes
       })
     });
