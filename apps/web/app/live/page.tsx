@@ -121,12 +121,13 @@ export default async function LivePage() {
       </Reveal>
 
       <section className="slotcity-hero-grid slotcity-live-hero-grid">
-        <Reveal className="slotcity-hero-card slotcity-hero-card-primary">
+        <Reveal aboveTheFold className="slotcity-hero-card slotcity-hero-card-primary">
           <Image
             src="/slotcity/assets/promos/city-vip-slider.webp"
             alt="Live casino hero"
             fill
             priority
+            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
