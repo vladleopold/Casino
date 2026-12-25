@@ -52,6 +52,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
               fill
               priority
               fetchPriority="high"
+              quality={65}
               sizes="(max-width: 920px) 100vw, 1232px"
               className="slotcity-hero-slider-image"
             />
@@ -129,6 +130,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
                   src={activeSlide.image}
                   alt={activeSlide.title}
                   fill
+                  quality={65}
                   sizes="(max-width: 920px) 100vw, 620px"
                   className="slotcity-hero-slider-art-image"
                 />
