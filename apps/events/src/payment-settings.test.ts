@@ -102,3 +102,19 @@ test("bank event list query binds status and limit as PostgreSQL parameters", ()
     params: [80]
   });
 });
+
+test("manual matching rejects currencies unsupported by the UAH wallet", () => {
+  const bankEvent = {
+    amountMinor: 12500,
+    currency: "USD",
+    senderLast4: "1234",
+    occurredAt: "2026-12-25T08:00:00.000Z"
+  };
+  const deposit = {
+    amount: 125,
+    currency: "USD",
+    senderLast4: "1234",
+    createdAt: "2026-12-25T08:10:00.000Z"
+  };
+  assert.equal(canManuallyMatchBankDeposit(bankEvent, deposit), false);
+});
