@@ -94,3 +94,12 @@ Run the events unit tests and compile check from the repository root:
 - `python3 -m unittest discover -s ops/privatbank-agent -p 'test_*.py'`
 
 The Platform CI workflow runs web typecheck/build, events build/tests, and the Python statement-agent tests.
+
+
+## Manual reconciliation mode
+
+Bank statement imports are review-only: importing a transaction never approves a deposit and never credits a wallet. Each incoming event is placed in the review queue. A super-admin must select the pending deposit and explicitly confirm it after checking the bank-side transaction.
+
+The server rechecks the immutable bank transaction ID, pending deposit state, exact amount in minor units, currency, sender card last four digits, and the 30-minute time window inside one database transaction. The event lock and deposit lock prevent concurrent double approval. A successful manual match writes the existing wallet ledger entry and an append-only reconciliation audit row in the same transaction. Repeated or already-resolved events are rejected. Any field mismatch remains unresolved and must be investigated; there is no override button.
+
+Do not treat card last-four digits as proof of payment. Confirm the actual bank statement entry in the authorized business banking channel before using the manual confirmation action. No personal Privat24 login automation or payout execution is part of this workflow.
