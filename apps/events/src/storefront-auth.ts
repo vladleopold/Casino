@@ -531,11 +531,11 @@ async function ensureSchema() {
 
       await pool.query(`
         CREATE OR REPLACE FUNCTION prevent_storefront_bank_reconciliation_audit_mutation()
-        RETURNS trigger AS $
+        RETURNS trigger AS $audit$
         BEGIN
           RAISE EXCEPTION 'bank reconciliation audit is append-only';
         END;
-        $ LANGUAGE plpgsql;
+        $audit$ LANGUAGE plpgsql;
       `);
 
       await pool.query(`
