@@ -19,3 +19,7 @@ export function resolveFinanceAdminUser(
 ): FinanceAdminRecord | null {
   return admin ?? null;
 }
+
+export function hasFinanceAdminServiceConfig(apiUrl?: string | null, apiKey?: string | null): boolean {
+  return Boolean(apiUrl?.trim() && apiKey?.trim());
+}
