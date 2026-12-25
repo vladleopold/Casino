@@ -1,11 +1,11 @@
-const AUTH_API_URL = process.env.AUTH_API_URL?.trim().replace(/\/$/, "");
-const AUTH_SERVICE_API_KEY = process.env.AUTH_SERVICE_API_KEY?.trim();
-
 import {
   hasFinanceAdminServiceConfig,
   resolveFinanceAdminUser,
   resolveFinanceAdminUsers
 } from "./finance-admin-policy.js";
+
+const AUTH_API_URL = process.env.AUTH_API_URL?.trim().replace(/\/$/, "");
+const AUTH_SERVICE_API_KEY = process.env.AUTH_SERVICE_API_KEY?.trim();
 
 export interface FinanceAdminUser {
   adminId: string;
@@ -20,7 +20,6 @@ export interface FinanceAdminUser {
 function normalizeEmail(value: string) {
   return value.trim().toLowerCase();
 }
-
 
 async function authAdminRequest<T>(
   path: string,
