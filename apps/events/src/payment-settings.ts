@@ -19,7 +19,7 @@ function compact(value?: string | null) {
 }
 
 function isValidIban(value: string) {
-  const iban = value.replace(/\\s+/g, "").toUpperCase();
+  const iban = value.replace(/\s+/g, "").toUpperCase();
   if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
   const rearranged = iban.slice(4) + iban.slice(0, 4);
   let remainder = 0;
@@ -34,7 +34,7 @@ function isValidIban(value: string) {
 
 export function normalizePaymentInstructions(input: PaymentInstructionsInput): PaymentInstructions {
   const beneficiaryLabel = compact(input.beneficiaryLabel);
-  const iban = compact(input.iban)?.replace(/\\s+/g, "").toUpperCase() ?? null;
+  const iban = compact(input.iban)?.replace(/\s+/g, "").toUpperCase() ?? null;
   const paymentLink = compact(input.paymentLink);
   const instructions = compact(input.instructions) ?? "";
 
