@@ -1,7 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-
 import Fastify from "fastify";
-import { isServiceKeyAuthorized } from "./payment-settings.js";
+import { isServiceKeyAuthorized, verifyBankSignature } from "./payment-settings.js";
 import cors from "@fastify/cors";
 import { z } from "zod";
 
@@ -324,17 +322,9 @@ const bankStatementSchema = z.object({
   })).max(500)
 });
 
-function hasValidBankSignature(body: unknown, header: unknown) {
-  if (!BANK_WEBHOOK_SECRET || typeof header !== "string") return false;
-  const match = /^sha256=([a-f0-9]{64})$/.exec(header);
-  if (!match) return false;
-  const expected = createHmac("sha256", BANK_WEBHOOK_SECRET).update(JSON.stringify(body)).digest();
-  const supplied = Buffer.from(match[1], "hex");
-  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
-}
 
 app.post("/bank/statement/import", async (request, reply) => {
-  if (!hasValidBankSignature(request.body, request.headers["x-slotcity-signature"])) {
+  if (!verifyBankSignature(BANK_WEBHOOK_SECRET, request.body, request.headers["x-slotcity-signature"])) {
     return reply.code(BANK_WEBHOOK_SECRET ? 401 : 503).send({
       error: BANK_WEBHOOK_SECRET ? "invalid_signature" : "bank_ingest_not_configured"
     });
