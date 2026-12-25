@@ -6,7 +6,7 @@ import { isServiceKeyAuthorized, normalizePaymentInstructions } from "./payment-
 test("normalizes merchant payment instructions and preserves public text", () => {
   const result = normalizePaymentInstructions({
     beneficiaryLabel: "  SlotCity LLC ",
-    iban: " ua09 1234 5678 9012 3456 7890 1234 567 ",
+    iban: " ua21 1234 5600 0000 0000 0000 0000 0 ",
     paymentLink: " https://pay.example/slotcity ",
     instructions: " Include your deposit reference. ",
     active: true
@@ -14,7 +14,7 @@ test("normalizes merchant payment instructions and preserves public text", () =>
 
   assert.deepEqual(result, {
     beneficiaryLabel: "SlotCity LLC",
-    iban: "UA09123456789012345678901234567",
+    iban: "UA211234560000000000000000000",
     paymentLink: "https://pay.example/slotcity",
     instructions: "Include your deposit reference.",
     active: true
@@ -26,6 +26,15 @@ test("rejects an invalid IBAN instead of publishing malformed recipient details"
     beneficiaryLabel: "SlotCity",
     iban: "not-an-iban",
     instructions: "Use the reference.",
+    active: true
+  }), /invalid_iban/);
+});
+
+test("rejects a checksum-valid but non-Ukrainian-length IBAN", () => {
+  assert.throws(() => normalizePaymentInstructions({
+    beneficiaryLabel: "SlotCity",
+    iban: "UA09123456789012345678901234567",
+    instructions: "",
     active: true
   }), /invalid_iban/);
 });
