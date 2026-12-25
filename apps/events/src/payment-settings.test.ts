@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import test from "node:test";
 
-import { isServiceKeyAuthorized, normalizePaymentInstructions } from "./payment-settings.js";
+import { isServiceKeyAuthorized, normalizePaymentInstructions, verifyBankSignature } from "./payment-settings.js";
 
 test("normalizes merchant payment instructions and preserves public text", () => {
   const result = normalizePaymentInstructions({
@@ -58,4 +59,14 @@ test("finance service access fails closed when the server key is missing", () =>
   assert.equal(isServiceKeyAuthorized("server-secret", undefined), false);
   assert.equal(isServiceKeyAuthorized("server-secret", "wrong"), false);
   assert.equal(isServiceKeyAuthorized("server-secret", "server-secret"), true);
+});
+
+test("bank signature verifies the exact JSON.stringify body", () => {
+  const secret = "staging-test-secret";
+  const body = { transactions: [{ externalId: "tx-1", amountMinor: 10000, description: "Переказ" }] };
+  const signature = createHmac("sha256", secret).update(JSON.stringify(body)).digest("hex");
+  assert.equal(verifyBankSignature(secret, body, `sha256=${signature}`), true);
+  assert.equal(verifyBankSignature(secret, { ...body, changed: true }, `sha256=${signature}`), false);
+  assert.equal(verifyBankSignature(secret, body, "sha256=invalid"), false);
+  assert.equal(verifyBankSignature(undefined, body, `sha256=${signature}`), false);
 });
