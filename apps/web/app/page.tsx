@@ -15,14 +15,14 @@ import { SideRail } from "./components/side-rail";
 import { TopIconCarousel } from "./components/top-icon-carousel";
 
 export const metadata: Metadata = {
-  title: "Онлайн-казино та слоти в Україні",
+  title: "Слоти без реєстрації та KYC? Умови гри | SlotCity",
   description:
-    "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
+    "Шукаєте слоти без реєстрації та KYC? Перевірте умови доступу, правила ідентифікації та вимоги для гри на реальні гроші в SlotCity. 21+.",
   alternates: {
     canonical: "/"
   },
   openGraph: {
-    title: "Онлайн-казино та слоти в Україні | SlotCity",
+    title: "Слоти без реєстрації та KYC? Умови гри | SlotCity",
     description:
       "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
     url: "/",
@@ -104,7 +104,7 @@ export default async function HomePage() {
         }))}
       />
 
-      <h1 className="slotcity-sr-only">SlotCity — онлайн-казино та слоти в Україні</h1>
+      <h1 className="slotcity-sr-only">Слоти без реєстрації та KYC: умови доступу в SlotCity</h1>
 
       <Reveal
         aboveTheFold
