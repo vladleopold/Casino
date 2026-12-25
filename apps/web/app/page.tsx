@@ -15,14 +15,14 @@ import { SideRail } from "./components/side-rail";
 import { TopIconCarousel } from "./components/top-icon-carousel";
 
 export const metadata: Metadata = {
-  title: "Слоти без реєстрації та KYC? Умови гри | SlotCity",
+  title: "Слоти без реєстрації та KYC? Умови гри | Free SlotCity",
   description:
-    "Шукаєте слоти без реєстрації та KYC? Перевірте умови доступу, правила ідентифікації та вимоги для гри на реальні гроші в SlotCity. 21+.",
+    "Шукаєте слоти без реєстрації та KYC? Перевірте умови доступу, правила ідентифікації та вимоги для гри на реальні гроші в Free SlotCity. 21+.",
   alternates: {
     canonical: "/"
   },
   openGraph: {
-    title: "Слоти без реєстрації та KYC? Умови гри | SlotCity",
+    title: "Слоти без реєстрації та KYC? Умови гри | Free SlotCity",
     description:
       "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
     url: "/",
