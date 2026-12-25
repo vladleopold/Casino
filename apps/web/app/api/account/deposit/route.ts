@@ -14,7 +14,7 @@ const depositSchema = z.object({
   payerName: z.string().min(2).max(128).optional(),
   payerEmail: z.string().email().optional(),
   payerPhone: z.string().min(5).max(32).optional(),
-  senderLast4: z.string().regex(/^\\d{4}$/).optional(),
+  senderLast4: z.string().regex(/^\\d{4}$/),
   notes: z.string().max(500).optional()
 });
 
