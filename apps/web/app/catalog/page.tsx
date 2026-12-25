@@ -126,6 +126,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
               src={promo.image}
               alt={promo.title}
               fill
+              quality={50}
               sizes="(max-width: 920px) 100vw, 380px"
               className="slotcity-promo-card-image"
             />
@@ -152,7 +153,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
             fill
             priority
             fetchPriority="high"
-            quality={65}
+            quality={55}
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
