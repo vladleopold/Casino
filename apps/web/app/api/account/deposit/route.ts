@@ -14,6 +14,7 @@ const depositSchema = z.object({
   payerName: z.string().min(2).max(128).optional(),
   payerEmail: z.string().email().optional(),
   payerPhone: z.string().min(5).max(32).optional(),
+  senderLast4: z.string().regex(/^\\d{4}$/).optional(),
   notes: z.string().max(500).optional()
 });
 
@@ -56,6 +57,7 @@ export async function POST(request: Request) {
       payerName: parsed.data.payerName,
       payerEmail: parsed.data.payerEmail ?? session.user.email ?? undefined,
       payerPhone: parsed.data.payerPhone,
+      senderLast4: parsed.data.senderLast4,
       notes: parsed.data.notes
     });
 
