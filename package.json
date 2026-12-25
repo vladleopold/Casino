@@ -2,9 +2,9 @@
   "name": "slotcity-platform",
   "private": true,
   "packageManager": "pnpm@10.0.0",
-  "engines": {
-    "node": ">=22.0.0"
-  },
+ "engines": {
+  "node": "22.x"
+},
   "pnpm": {
     "onlyBuiltDependencies": [
       "argon2",
