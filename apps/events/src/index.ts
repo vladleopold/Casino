@@ -30,6 +30,7 @@ import {
   getStorefrontUserById,
   incrementUserBalance,
   importBankStatementTransactions,
+  manuallyMatchBankStatementEvent,
   listBankStatementEvents,
   listDepositRequests,
   listLedgerEntries,
@@ -354,6 +355,32 @@ app.get("/admin/bank/statement-events", async (request, reply) => {
   return reply.send({
     events: await listBankStatementEvents(parsed.data)
   });
+});
+
+const manualBankMatchSchema = z.object({
+  externalId: z.string().min(1).max(256),
+  depositId: z.string().min(1).max(128)
+});
+
+app.post("/admin/bank/statement-events/manual-match", async (request, reply) => {
+  if (!(await hasSuperAdminAccess(request.headers))) {
+    return reply.code(403).send({ error: "super_admin_required" });
+  }
+  const parsed = manualBankMatchSchema.safeParse(request.body);
+  if (!parsed.success) return reply.code(400).send({ error: "invalid_manual_bank_match" });
+  try {
+    await manuallyMatchBankStatementEvent({
+      ...parsed.data,
+      approvedBy: getFinanceAdminEmail(request.headers)
+    });
+    return reply.send({ ok: true });
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "manual_bank_match_failed";
+    const status = code === "bank_event_not_found" || code === "deposit_not_found" ? 404
+      : code === "bank_event_already_resolved" || code === "deposit_not_pending" ? 409
+      : code === "manual_match_fields_do_not_match" ? 422 : 400;
+    return reply.code(status).send({ error: code });
+  }
 });
 
 app.get("/payments/instructions", async (_request, reply) => {
