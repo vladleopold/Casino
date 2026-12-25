@@ -90,6 +90,11 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
         }))}
       />
 
+      <Reveal aboveTheFold className="slotcity-guest-demo-callout" delay={0.01}>
+        <strong>ДЕМО-ІГРИ БЕЗ РЕЄСТРАЦІЇ</strong>
+        <span>Відкривайте картки ігор та запускайте демоверсії без створення акаунта. Доступно для ігор із деморежимом.</span>
+      </Reveal>
+
       <Reveal
         className="slotcity-promo-strip"
         delay={0.02}

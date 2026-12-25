@@ -11,12 +11,12 @@ import { TrackedButton } from "../components/tracked-button";
 import { TrackedLink } from "../components/tracked-link";
 
 export const metadata: Metadata = {
-  title: "Реєстрація — створення акаунта",
-  description: "Створіть акаунт SlotCity за допомогою доступного способу входу та перейдіть до каталогу слотів, live casino й акцій. Лише 21+.",
+  title: "Вхід і реєстрація — SlotCity",
+  description: "Швидкий вхід до SlotCity через доступні способи авторизації. Демо-ігри доступні без акаунта. Лише 21+.",
   alternates: { canonical: "/registration" },
   openGraph: {
-    title: "Реєстрація SlotCity — створення акаунта",
-    description: "Створіть акаунт SlotCity за допомогою доступного способу входу та перейдіть до каталогу слотів, live casino й акцій. Лише 21+.",
+    title: "Вхід і реєстрація — SlotCity",
+    description: "Швидкий вхід до SlotCity або запуск демо без акаунта. Лише 21+.",
     url: "/registration",
     type: "website"
   }
@@ -26,17 +26,17 @@ const registrationSteps = [
   {
     id: "phone",
     title: "Телефон або email",
-    body: "Створіть акаунт за номером телефону, email або через чинний профіль Google чи Apple."
+    body: "Створіть акаунт або увійдіть через доступний спосіб авторизації."
   },
   {
     id: "bonus",
-    title: "Активуйте стартовий пакет",
-    body: "Після створення профілю відкривається шлях до welcome-пропозицій, акцій і швидкого входу в каталог."
+    title: "Перевірте умови",
+    body: "Перед грою ознайомтеся з правилами, умовами акцій та вимогами до гравців."
   },
   {
     id: "play",
-    title: "Оберіть розділ і починайте",
-    body: "Слоти, live-зали, турніри та добірки бонусних ігор доступні з першої ж сесії."
+    title: "Оберіть гру",
+    body: "Демо можна запускати без акаунта. Для гри на реальні гроші потрібен особистий кабінет та передбачені законом перевірки."
   }
 ];
 
@@ -49,31 +49,31 @@ export default function RegistrationPage() {
 
         <section className="slotcity-registration-hero">
           <Reveal className="slotcity-registration-copy" data-block-id="registration-hero" delay={0.02}>
-            <span className="slotcity-section-kicker">Реєстрація SlotCity</span>
-            <h1>Швидкий вхід у каталог, бонуси та live-ігри</h1>
+            <span className="slotcity-section-kicker">Вхід у SlotCity</span>
+            <h1>Швидкий вхід або демо без акаунта</h1>
             <p>
-              Сторінка реєстрації повторює логіку SlotCity: короткий сценарій входу, помітний стартовий бонус
-              і прямі переходи до слотів, live та промо-кампаній без зайвих кроків.
+              Увійдіть через доступний спосіб авторизації, щоб продовжити гру на реальні гроші
+              після необхідних перевірок. Хочете спробувати гру? Демо доступне без створення акаунта.
             </p>
             <div className="slotcity-hero-actions">
               <TrackedButton className="slotcity-cta slotcity-cta-primary" event="cta_clicked" payload={{ properties: { route: "registration", placement: "hero_primary" } }}>
                 Створити акаунт
               </TrackedButton>
-              <TrackedLink href="/bonuses" className="slotcity-cta slotcity-cta-secondary" event="cta_clicked" payload={{ properties: { route: "registration", placement: "hero_secondary" } }}>
-                Подивитися бонуси
+              <TrackedLink href="/catalog" className="slotcity-cta slotcity-cta-secondary" event="cta_clicked" payload={{ properties: { route: "registration", placement: "guest_demo_catalog" } }}>
+                Грати в демо без акаунта
               </TrackedLink>
             </div>
             <div className="slotcity-chip-row">
-              <span>Телефон / email</span>
-              <span>Google / Apple</span>
-              <span>Швидкий старт у SlotCity</span>
+              <span>Email / пароль</span>
+              <span>Google — якщо доступний</span>
+              <span>Демо без акаунта</span>
             </div>
           </Reveal>
 
           <Reveal className="slotcity-registration-media" delay={0.08}>
             <Image
               src="/slotcity/assets/promos/welcome-lucky-season-slider.webp"
-              alt="SlotCity registration bonus"
+              alt="SlotCity"
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 620px"
@@ -81,9 +81,9 @@ export default function RegistrationPage() {
             />
             <div className="slotcity-hero-overlay" />
             <div className="slotcity-registration-panel">
-              <span className="slotcity-section-kicker">Стартовий пакет</span>
-              <strong>500 000 ₴ + 700 ФС</strong>
-              <p>Видимий бонусний блок, який веде користувача далі в каталог, акції та мобільний застосунок.</p>
+              <span className="slotcity-section-kicker">SlotCity</span>
+              <strong>Оберіть зручний спосіб входу</strong>
+              <p>Для гри на реальні гроші діють обов’язкові вимоги до особистого кабінету та перевірки гравця.</p>
             </div>
           </Reveal>
 
@@ -95,7 +95,7 @@ export default function RegistrationPage() {
         </section>
 
         <Reveal className="slotcity-editorial-grid" delay={0.12}>
-          <h2 className="slotcity-sr-only">Як зареєструватися в SlotCity</h2>
+          <h2 className="slotcity-sr-only">Як почати грати в SlotCity</h2>
           {registrationSteps.map((item) => (
             <article key={item.id} className="slotcity-live-info-card">
               <span className="slotcity-section-kicker">Крок</span>
@@ -108,7 +108,7 @@ export default function RegistrationPage() {
         <Reveal className="slotcity-registration-links" delay={0.16}>
           <TrackedLink href="/catalog" className="slotcity-registration-link-tile" event="cta_clicked" payload={{ properties: { route: "registration", placement: "catalog_tile" } }}>
             <strong>Слоти</strong>
-            <span>Перейти до каталогу ігор</span>
+            <span>Демо та каталог ігор</span>
           </TrackedLink>
           <TrackedLink href="/live" className="slotcity-registration-link-tile" event="cta_clicked" payload={{ properties: { route: "registration", placement: "live_tile" } }}>
             <strong>Live</strong>

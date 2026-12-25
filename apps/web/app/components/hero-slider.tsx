@@ -66,6 +66,18 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
 
           <div className="slotcity-hero-slider-content">
             <div className="slotcity-hero-slider-copy-panel">
+              <div className="slotcity-guest-demo-callout">
+                <strong>ГРАЙ У ДЕМО — БЕЗ РЕЄСТРАЦІЇ!</strong>
+                <span>Обирай гру та запускай демоверсію без створення акаунта. Доступно для ігор із деморежимом.</span>
+                <TrackedLink
+                  href="/catalog"
+                  className="slotcity-guest-demo-link"
+                  event="cta_clicked"
+                  payload={{ properties: { route: "home", placement: "guest_demo_hero", label: "slots_without_registration_kyc_conditions" } }}
+                >
+                  УМОВИ ДОСТУПУ
+                </TrackedLink>
+              </div>
               <div className="slotcity-hero-slider-copy">
                 <span className="slotcity-hero-slider-eyebrow">{activeSlide.eyebrow}</span>
                 <h2 className="slotcity-hero-slider-title">{activeSlide.title}</h2>
