@@ -46,6 +46,18 @@ and encryption at rest.
 
 ## Shared payment details
 
+The events service stores one active merchant destination for all players.
+The super-admin settings panel accepts a beneficiary label and either a
+checksum-validated IBAN or an HTTPS payment link, plus player-facing
+instructions. Each settings change is recorded in
+`storefront_payment_settings_audit`. Writes require the configured
+server-to-server key and an active `super_admin` identity; a missing service
+key fails closed. Player reads expose only active public instructions.
+
+The player deposit flow requests these instructions before allowing submission
+and requires the sender's last four digits. It does not collect a full card
+number, expiry date, CVV, bank password, or Privat24 login.
+
 The admin configuration should store a merchant IBAN/account alias, beneficiary
 label, public instructions and an optional masked card suffix. Do not store or
 publish an unencrypted full payment card number. Prefer a bank-generated payment
@@ -68,3 +80,12 @@ reports. It may not autonomously approve payouts, bypass limits, or access a
 personal Privat24 account. Outgoing transfers require the bank's approved API
 and explicit operator authorization (or a separately approved dual-control
 policy).
+
+## Automated tests
+
+Run the events unit tests and compile check from the repository root:
+
+- `corepack pnpm --filter events test`
+- `corepack pnpm --filter events build`
+
+The Platform CI workflow runs both the events build and the finance helper tests.
