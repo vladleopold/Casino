@@ -225,7 +225,7 @@ export default async function HomePage() {
           <TrackedLink href="/slots" className="slotcity-inline-link" event="cta_clicked" payload={{ properties: { route: "home", placement: "top_slots_header" } }}>Усі</TrackedLink>
         </div>
         <div className="slotcity-game-grid">
-          {topSlots.slice(0, 10).map((game, index) => (
+          {topSlots.slice(0, 6).map((game, index) => (
             <TrackedGameCard
               key={game.id}
               title={game.title}
@@ -241,7 +241,7 @@ export default async function HomePage() {
 
       <div className="slotcity-promo-strip" data-block-id="home-middle-banners" data-block-name="Middle banners">
         <Reveal className="slotcity-banner-strip" data-block-id="home-lucky-season-banner" data-block-name="Lucky Season banner" delay={0.1}>
-        <Image
+        <DeferredImage
           src="/slotcity/assets/tournaments/lucky-season-promo-desktop.webp"
           alt="Lucky Season promo"
           fill
@@ -263,7 +263,7 @@ export default async function HomePage() {
       </Reveal>
 
       <Reveal className="slotcity-partner-banner" data-block-id="home-partner-banner" data-block-name="Partner banner" delay={0.11}>
-        <Image
+        <DeferredImage
           src="/slotcity/assets/tournaments/spinjoy-spring-desktop.webp"
           alt="Spinjoy spring promo"
           fill
