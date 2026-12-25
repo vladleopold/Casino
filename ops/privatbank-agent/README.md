@@ -10,9 +10,12 @@ create payments, or approve withdrawals.
 
 Configure `SLOTCITY_BANK_INGEST_URL` to the events service endpoint and
 `SLOTCITY_BANK_WEBHOOK_SECRET` to the same random secret configured by the
-server. The current endpoint verifies HMAC-SHA256, validates each transaction,
-uses the immutable bank transaction ID for deduplication, and performs a unique
-match plus ledger credit in one database transaction. Keep the service stopped
+server. The current endpoint verifies HMAC-SHA256, validates each transaction, and
+uses the immutable bank transaction ID for deduplication. Imports are review-only:
+they never approve deposits or credit wallets. A super-admin must manually match
+a bank event to one pending deposit; the server rechecks the amount, currency,
+sender last four digits, and time window under row locks, then commits the ledger
+credit, deposit approval, matched event, and append-only audit record atomically. Keep the service stopped
 until the application build, database migration, signed staging replay, and bank
 permission scope have all been verified.
 
