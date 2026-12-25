@@ -1,7 +1,7 @@
 export const appConfig = {
-  siteName: "SlotCity",
-  appName: "SlotCity Platform",
-  tagline: "Luxury storefront for slots, live, and lifecycle growth.",
+  siteName: "Free SlotCity",
+  appName: "Free SlotCity",
+  tagline: "Free SlotCity — slots and live entertainment.",
   defaultLocale: "uk-UA",
   defaultCountry: "UA"
 } as const;
