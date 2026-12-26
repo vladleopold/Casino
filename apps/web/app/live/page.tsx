@@ -1,5 +1,18 @@
 import type { Metadata, Route } from "next";
 
+import Image from "next/image";
+import Link from "next/link";
+
+import { getLivePageData, getLiveRouteContent } from "@slotcity/cms-sdk";
+import { Reveal } from "../components/reveal";
+import { TrackedGameCard } from "../components/tracked-game-card";
+import { TrackedLink } from "../components/tracked-link";
+import { TrackedScroller } from "../components/tracked-scroller";
+import { LayoutShell } from "../components/layout-shell";
+import { MobileDock } from "../components/mobile-dock";
+import { SideRail } from "../components/side-rail";
+import { SiteFooter } from "../components/site-footer";
+
 export const metadata: Metadata = {
   title: "Live casino онлайн — ігри з дилерами",
   description:
@@ -14,18 +27,7 @@ export const metadata: Metadata = {
   }
 };
 
-import Image from "next/image";
-import Link from "next/link";
 
-import { getLivePageData, getLiveRouteContent } from "@slotcity/cms-sdk";
-import { Reveal } from "../components/reveal";
-import { TrackedGameCard } from "../components/tracked-game-card";
-import { TrackedLink } from "../components/tracked-link";
-import { TrackedScroller } from "../components/tracked-scroller";
-import { LayoutShell } from "../components/layout-shell";
-import { MobileDock } from "../components/mobile-dock";
-import { SideRail } from "../components/side-rail";
-import { SiteFooter } from "../components/site-footer";
 
 const sideRailItems = [
   { id: "lobby", label: "Lobby", short: "L" },
