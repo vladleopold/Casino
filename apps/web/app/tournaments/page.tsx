@@ -1,5 +1,15 @@
 import type { Metadata, Route } from "next";
 
+import Image from "next/image";
+
+import { getTournamentsRouteContent } from "@slotcity/cms-sdk";
+import { LayoutShell } from "../components/layout-shell";
+import { MobileDock } from "../components/mobile-dock";
+import { Reveal } from "../components/reveal";
+import { SiteFooter } from "../components/site-footer";
+import { TrackedGameCard } from "../components/tracked-game-card";
+import { TrackedLink } from "../components/tracked-link";
+
 export const metadata: Metadata = {
   title: "Турніри та ігрові добірки SlotCity",
   description:
@@ -14,15 +24,7 @@ export const metadata: Metadata = {
   }
 };
 
-import Image from "next/image";
 
-import { getTournamentsRouteContent } from "@slotcity/cms-sdk";
-import { LayoutShell } from "../components/layout-shell";
-import { MobileDock } from "../components/mobile-dock";
-import { Reveal } from "../components/reveal";
-import { SiteFooter } from "../components/site-footer";
-import { TrackedGameCard } from "../components/tracked-game-card";
-import { TrackedLink } from "../components/tracked-link";
 
 export default async function TournamentsPage() {
   const routeContent = await getTournamentsRouteContent();
