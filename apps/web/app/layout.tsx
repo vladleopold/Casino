@@ -7,7 +7,7 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 const siteUrl = "https://slotcite.vercel.app";
-const siteTitle = "Free SlotCity — онлайн-казино та слоти в Україні";
+const siteTitle = "SlotCity — онлайн-казино та слоти в Україні";
 const siteDescription =
   "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   applicationName: appConfig.siteName,
   title: {
     default: siteTitle,
-    template: "%s | Free SlotCity"
+    template: "%s | SlotCity"
   },
   description: siteDescription,
   alternates: { canonical: "/" },
