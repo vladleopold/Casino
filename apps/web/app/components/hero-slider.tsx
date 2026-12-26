@@ -116,6 +116,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
                   src={activeSlide.image}
                   alt={activeSlide.title}
                   fill
+                  loading="lazy"
                   sizes="(max-width: 920px) 100vw, 620px"
                   className="slotcity-hero-slider-art-image"
                 />
