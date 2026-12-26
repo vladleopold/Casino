@@ -1,4 +1,19 @@
-import type { Route } from "next";
+import type { Metadata, Route } from "next";
+
+export const metadata: Metadata = {
+  title: "Турніри та ігрові добірки SlotCity",
+  description:
+    "Розділ турнірів SlotCity: перегляньте доступні події, ігри та правила участі. Умови й доступність можуть змінюватися. Відповідальна гра. 21+.",
+  alternates: { canonical: "/tournaments" },
+  openGraph: {
+    title: "Турніри та ігрові добірки SlotCity | SlotCity",
+    description:
+      "Розділ турнірів SlotCity: перегляньте доступні події, ігри та правила участі. Умови й доступність можуть змінюватися. Відповідальна гра. 21+.",
+    url: "/tournaments",
+    type: "website"
+  }
+};
+
 import Image from "next/image";
 
 import { getTournamentsRouteContent } from "@slotcity/cms-sdk";
