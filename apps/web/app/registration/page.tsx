@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 
@@ -26,6 +27,13 @@ const registrationSteps = [
     body: "Слоти, live-зали, турніри та добірки бонусних ігор доступні з першої ж сесії."
   }
 ];
+
+export const metadata: Metadata = {
+  title: "Реєстрація SlotCity",
+  description: "Створення облікового запису SlotCity.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/registration" }
+};
 
 export default function RegistrationPage() {
   return (

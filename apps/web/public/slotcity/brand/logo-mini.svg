@@ -1,8 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" viewBox="0 0 520 140" role="img" aria-labelledby="freeSlotCityMiniTitle">
-  <title id="freeSlotCityMiniTitle">Free SlotCity</title>
-  <defs><linearGradient id="free-mini-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF1A1"/><stop offset="50%" stop-color="#FFD84D"/><stop offset="100%" stop-color="#E5A514"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" viewBox="0 0 520 140" role="img" aria-labelledby="slotCityMiniTitle">
+  <title id="slotCityMiniTitle">SlotCity</title>
+  <defs>
+    <linearGradient id="mini-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF2B0"/><stop offset="48%" stop-color="#FFD34E"/><stop offset="100%" stop-color="#D99A18"/></linearGradient>
+    <linearGradient id="mini-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8CF4FF"/><stop offset="100%" stop-color="#19AFCB"/></linearGradient>
+  </defs>
+  <path d="M8 126V58h16V36h15v22h13V18h19v40h13V42h16v16h13v68z" fill="#14283B" stroke="url(#mini-cyan)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M31 76h8v9h-8zm27-35h9v9h-9zm27 34h9v9h-9zm-39 29h9v9h-9zm30 0h9v9h-9z" fill="#FFD34E"/>
+  <path d="M17 126h104" stroke="url(#mini-gold)" stroke-width="5" stroke-linecap="round"/>
   <g font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" letter-spacing="-3">
-    <text x="10" y="91" font-size="72" fill="#FFFFFF">FREE</text>
-    <text x="205" y="91" font-size="72" fill="url(#free-mini-gold)">SLOTCITY</text>
+    <text x="130" y="103" font-size="77" fill="#FFFFFF">SLOT</text>
+    <text x="316" y="103" font-size="77" fill="url(#mini-gold)">CITY</text>
   </g>
+  <path d="M134 120h375" stroke="url(#mini-cyan)" stroke-width="4" stroke-linecap="round"/>
 </svg>

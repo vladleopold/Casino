@@ -1,15 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="220" viewBox="0 0 820 220" role="img" aria-labelledby="freeSlotCityTitle">
-  <title id="freeSlotCityTitle">Free SlotCity</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="220" viewBox="0 0 820 220" role="img" aria-labelledby="slotCityTitle">
+  <title id="slotCityTitle">SlotCity</title>
   <defs>
-    <linearGradient id="free-slotcity-gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFF1A1"/><stop offset="45%" stop-color="#FFD84D"/><stop offset="100%" stop-color="#E5A514"/>
+    <linearGradient id="city-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF2B0"/>
+      <stop offset="48%" stop-color="#FFD34E"/>
+      <stop offset="100%" stop-color="#D99A18"/>
     </linearGradient>
-    <filter id="free-slotcity-shadow" x="-10%" y="-30%" width="120%" height="160%">
-      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".35"/>
+    <linearGradient id="city-cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8CF4FF"/>
+      <stop offset="100%" stop-color="#19AFCB"/>
+    </linearGradient>
+    <filter id="city-shadow" x="-15%" y="-25%" width="130%" height="155%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity=".38"/>
     </filter>
   </defs>
-  <g filter="url(#free-slotcity-shadow)" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" letter-spacing="-5">
-    <text x="38" y="143" font-size="112" fill="#FFFFFF">FREE</text>
-    <text x="300" y="143" font-size="112" fill="url(#free-slotcity-gold)">SLOTCITY</text>
+  <g filter="url(#city-shadow)">
+    <path d="M36 166V78h25V48h24v30h18v-48h29v48h19v-20h24v20h18v88z" fill="#14283B" stroke="url(#city-cyan)" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M73 99h12v13H73zm37-31h13v13h-13zm39 30h13v13h-13zm-57 35h13v13H92zm40 0h13v13h-13z" fill="#FFD34E"/>
+    <path d="M48 166h137" stroke="url(#city-gold)" stroke-width="7" stroke-linecap="round"/>
+    <text x="207" y="143" font-family="Arial, Helvetica, sans-serif" font-size="105" font-weight="900" font-style="italic" letter-spacing="-5" fill="#FFFFFF">SLOT</text>
+    <text x="462" y="143" font-family="Arial, Helvetica, sans-serif" font-size="105" font-weight="900" font-style="italic" letter-spacing="-5" fill="url(#city-gold)">CITY</text>
+    <path d="M212 166h535" stroke="url(#city-cyan)" stroke-width="5" stroke-linecap="round" opacity=".9"/>
   </g>
 </svg>

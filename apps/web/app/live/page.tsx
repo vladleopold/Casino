@@ -1,4 +1,5 @@
-import type { Route } from "next";
+import type { Metadata, Route } from "next";
+
 import Image from "next/image";
 import Link from "next/link";
 
@@ -11,6 +12,22 @@ import { LayoutShell } from "../components/layout-shell";
 import { MobileDock } from "../components/mobile-dock";
 import { SideRail } from "../components/side-rail";
 import { SiteFooter } from "../components/site-footer";
+
+export const metadata: Metadata = {
+  title: "Live casino онлайн — ігри з дилерами",
+  description:
+    "Live casino SlotCity: ознайомтеся з форматами live-ігор, столами та правилами. Перегляньте доступні ігри й умови участі. Відповідальна гра. 21+.",
+  alternates: { canonical: "/live" },
+  openGraph: {
+    title: "Live casino онлайн — ігри з дилерами | SlotCity",
+    description:
+      "Live casino SlotCity: ознайомтеся з форматами live-ігор, столами та правилами. Перегляньте доступні ігри й умови участі. Відповідальна гра. 21+.",
+    url: "/live",
+    type: "website"
+  }
+};
+
+
 
 const sideRailItems = [
   { id: "lobby", label: "Lobby", short: "L" },
