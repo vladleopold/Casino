@@ -6,7 +6,7 @@ import { Providers } from "./providers";
 
 import "./globals.css";
 
-const siteUrl = "https://slotcite.vercel.app";
+const siteUrl = "https://web-iota-neon-58.vercel.app";
 const siteTitle = "SlotCity — онлайн-казино та слоти в Україні";
 const siteDescription =
   "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.";
