@@ -62,9 +62,11 @@ export async function buildImportedMetadata(sourcePath: string): Promise<Metadat
   return {
     title: page.title,
     description: page.description,
+    alternates: { canonical: sourcePath },
     openGraph: {
       title: page.title,
       description: page.description,
+      url: sourcePath,
       images: page.heroImage ? [{ url: page.heroImage }] : undefined
     }
   };
