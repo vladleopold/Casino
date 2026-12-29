@@ -12,7 +12,6 @@ const publicRoutes = [
   { path: "/promotions/lucky-season", priority: 0.6 },
   { path: "/tournaments", priority: 0.6 },
   { path: "/vip", priority: 0.5 },
-  { path: "/registration", priority: 0.5 }
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
