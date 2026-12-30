@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type PropsWithChildren } from "r
 import type { PlatformEventName } from "@slotcity/analytics-schema";
 import type { TrackerCapturePayload } from "@slotcity/tracking";
 
-import { useSlotcityAnalytics } from "./analytics-context";
+import { useSlotcityAnalyticsCapture } from "./analytics-context";
 
 type RevealDomProps = {
   id?: string;
@@ -37,7 +37,7 @@ export function Reveal({
   const elementRef = useRef<HTMLDivElement>(null);
   const hasRevealedRef = useRef(false);
   const hasTrackedViewportRef = useRef(false);
-  const { capture } = useSlotcityAnalytics();
+  const capture = useSlotcityAnalyticsCapture();
 
   useEffect(() => {
     const element = elementRef.current;
