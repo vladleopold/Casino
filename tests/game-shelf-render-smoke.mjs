@@ -16,7 +16,7 @@ for (const route of ["/catalog", "/live"]) {
 
   console.log(`PASS: ${route} server-rendered ${gameCards.length} game cards`);
 
-  const firstGameImage = html.match(/<a[^>]*slotcity-game-card[\\s\\S]*?<img[^>]*src="([^"]+)"/);
+  const firstGameImage = html.match(/<a[^>]*slotcity-game-card[\s\S]*?<img[^>]*src="([^"]+)"/);
   if (!firstGameImage?.[1]?.includes("q=55")) {
     throw new Error(`${route} game-card images are not served at optimized quality q=55`);
   }
