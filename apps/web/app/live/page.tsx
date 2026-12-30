@@ -117,7 +117,7 @@ export default async function LivePage() {
       </Reveal>
 
       <section className="slotcity-hero-grid slotcity-live-hero-grid">
-        <Reveal className="slotcity-hero-card slotcity-hero-card-primary">
+        <div className="slotcity-hero-card slotcity-hero-card-primary">
           <Image
             src="/slotcity/assets/promos/city-vip-slider.webp"
             alt="Live casino hero"
@@ -162,7 +162,7 @@ export default async function LivePage() {
             </div>
             <HeroDots />
           </div>
-        </Reveal>
+        </div>
 
         <Reveal className="slotcity-hero-card slotcity-live-console" delay={0.08}>
           <Image
