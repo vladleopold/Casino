@@ -42,7 +42,8 @@ jobs:
 
       - name: Start production web server
         run: |
-          nohup corepack pnpm --filter web start > /tmp/slotcity-web.log 2>&1 &
+          mkdir -p .lighthouseci/diagnostics
+          nohup corepack pnpm --filter web start > .lighthouseci/diagnostics/slotcity-web.log 2>&1 &
 
       - name: Wait for web server
         run: corepack pnpm dlx wait-on@8.0.1 http://127.0.0.1:3000
@@ -55,8 +56,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-diagnostics
-          path: |
-            .lighthouseci/**
-            /tmp/slotcity-web.log
+          path: .lighthouseci/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
