@@ -1371,7 +1371,6 @@ a {
 .slotcity-page-glow {
   position: absolute;
   border-radius: 999px;
-  filter: blur(70px);
   pointer-events: none;
   opacity: 0.9;
 }
@@ -1381,7 +1380,7 @@ a {
   left: 25%;
   width: 240px;
   height: 140px;
-  background: rgba(255, 206, 0, 0.2);
+  background: radial-gradient(ellipse at center, rgba(255, 206, 0, 0.2) 0%, rgba(255, 206, 0, 0.08) 52%, rgba(255, 206, 0, 0) 100%);
 }
 
 .slotcity-page-glow-green {
@@ -1389,7 +1388,7 @@ a {
   left: 3%;
   width: 280px;
   height: 220px;
-  background: rgba(34, 197, 93, 0.12);
+  background: radial-gradient(ellipse at center, rgba(34, 197, 93, 0.12) 0%, rgba(34, 197, 93, 0.045) 52%, rgba(34, 197, 93, 0) 100%);
 }
 
 .slotcity-side-rail {
@@ -2170,7 +2169,6 @@ a {
   width: 42%;
   aspect-ratio: 1;
   border-radius: 999px;
-  filter: blur(40px);
   opacity: 0.6;
   background: radial-gradient(circle, rgba(255, 206, 0, 0.28) 0%, rgba(255, 206, 0, 0) 68%);
   pointer-events: none;
