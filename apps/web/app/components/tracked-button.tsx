@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import type { PlatformEventName } from "@slotcity/analytics-schema";
 import type { TrackerCapturePayload } from "@slotcity/tracking";
-import { useSlotcityAnalytics } from "./analytics-context";
+import { useSlotcityAnalyticsCapture } from "./analytics-context";
 
 interface TrackedButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "children"> {
@@ -22,7 +22,7 @@ export function TrackedButton({
   type = "button",
   ...buttonProps
 }: TrackedButtonProps) {
-  const { capture } = useSlotcityAnalytics();
+  const capture = useSlotcityAnalyticsCapture();
 
   return (
     <button
