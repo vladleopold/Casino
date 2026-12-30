@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties, type PropsWithChildren } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, type CSSProperties, type PropsWithChildren } from "react";
 import type { PlatformEventName } from "@slotcity/analytics-schema";
 import type { TrackerCapturePayload } from "@slotcity/tracking";
 
@@ -35,28 +34,71 @@ export function Reveal({
   trackView,
   ...rest
 }: RevealProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const elementRef = useRef<HTMLDivElement>(null);
+  const hasRevealedRef = useRef(false);
   const hasTrackedViewportRef = useRef(false);
   const { capture } = useSlotcityAnalytics();
 
-  return (
-    <motion.div
-      {...rest}
-      className={className}
-      initial={prefersReducedMotion ? undefined : { opacity: 0, y: 22 }}
-      whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-      onViewportEnter={() => {
-        if (!trackView || hasTrackedViewportRef.current) {
+  useEffect(() => {
+    const element = elementRef.current;
+    if (!element || hasRevealedRef.current) {
+      return;
+    }
+
+    const trackOnce = () => {
+      if (!trackView || hasTrackedViewportRef.current) {
+        return;
+      }
+
+      hasTrackedViewportRef.current = true;
+      void capture(trackView.event, trackView.payload);
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      hasRevealedRef.current = true;
+      element.classList.remove("slotcity-reveal-pending");
+      element.classList.add("slotcity-reveal-visible");
+      trackOnce();
+      return;
+    }
+
+    const rect = element.getBoundingClientRect();
+    if (rect.top > window.innerHeight + 100) {
+      element.classList.add("slotcity-reveal-pending");
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
           return;
         }
 
-        hasTrackedViewportRef.current = true;
-        void capture(trackView.event, trackView.payload);
-      }}
-      viewport={{ once: true, margin: "100px" }}
-      transition={{ duration: 0.55, delay, ease: "easeOut" }}
+        hasRevealedRef.current = true;
+        element.classList.remove("slotcity-reveal-pending");
+        element.classList.add("slotcity-reveal-visible");
+        trackOnce();
+        observer.unobserve(element);
+      },
+      { rootMargin: "100px" }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [capture, trackView?.event, trackView?.payload]);
+
+  const style = {
+    ...rest.style,
+    "--slotcity-reveal-delay": `${delay}s`
+  } as CSSProperties;
+
+  return (
+    <div
+      {...rest}
+      ref={elementRef}
+      className={className}
+      style={style}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
