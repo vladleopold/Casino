@@ -8,7 +8,7 @@ for (const route of ["/catalog", "/live"]) {
   }
 
   const html = await response.text();
-  const gameCards = html.match(/class="[^"]*\\bslotcity-game-card\\b[^"]*"/g) ?? [];
+  const gameCards = html.match(/class="[^"]*\bslotcity-game-card\b[^"]*"/g) ?? [];
 
   if (gameCards.length === 0) {
     throw new Error(`${route} rendered no game cards in the server response`);
