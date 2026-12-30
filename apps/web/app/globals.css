@@ -9442,3 +9442,28 @@ a {
   }
 }
 
+
+.slotcity-header-fallback {
+  height: 64px;
+  margin: 0 8px;
+}
+
+.slotcity-section-nav-fallback {
+  display: none;
+}
+
+@media (max-width: 920px) and (min-width: 641px) {
+  .slotcity-section-nav-fallback {
+    display: block;
+    width: min(100%, calc(100% - 16px));
+    height: 54px;
+    margin: 10px auto 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .slotcity-header-fallback {
+    height: 56px;
+    margin: 0 4px;
+  }
+}
