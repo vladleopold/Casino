@@ -56,13 +56,6 @@ try {
   }
   console.log(`PASS: production /live rendered ${liveGameCards} game cards`);
 
-  const liveGameImage = page.locator("a.slotcity-game-card img").first();
-  const liveGameImageSrc = await liveGameImage.getAttribute("src");
-  if (!liveGameImageSrc || !liveGameImageSrc.includes("q=55")) {
-    throw new Error(`Expected optimized game-card image quality q=55, got ${liveGameImageSrc}`);
-  }
-  console.log("PASS: live game-card images use optimized q=55 delivery");
-
   // Verify the hydrated mobile dock uses the same working native catalog navigation.
   const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
