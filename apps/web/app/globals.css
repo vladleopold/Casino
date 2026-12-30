@@ -9419,3 +9419,26 @@ a {
     min-width: 1100px;
   }
 }
+
+.slotcity-reveal-pending {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.slotcity-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 550ms ease-out var(--slotcity-reveal-delay, 0s),
+    transform 550ms ease-out var(--slotcity-reveal-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slotcity-reveal-pending,
+  .slotcity-reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
