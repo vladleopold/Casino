@@ -38,13 +38,13 @@ export function LayoutShell({
         />
       </Suspense>
       <div className="slotcity-layout-shell">
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="slotcity-header-fallback" aria-hidden="true" />}>
           <Header
             onMenuClick={() => setIsSidebarOpen(true)}
             route={route}
           />
         </Suspense>
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="slotcity-section-nav-fallback" aria-hidden="true" />}>
           <SiteSectionNav route={route} />
         </Suspense>
         <DomInspector />
