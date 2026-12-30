@@ -140,7 +140,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
         enabledClassName="slotcity-hero-grid-experiment"
         surfaceId="catalog_hero"
       >
-        <Reveal className="slotcity-hero-card slotcity-hero-card-primary">
+        <div className="slotcity-hero-card slotcity-hero-card-primary">
           <Image
             src="/slotcity/assets/hero-card-live.webp"
             alt="Каталог слотів"
@@ -186,7 +186,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
             </div>
             <HeroDots />
           </div>
-        </Reveal>
+        </div>
 
         <Reveal className="slotcity-hero-card slotcity-catalog-console" delay={0.08}>
           <Image
