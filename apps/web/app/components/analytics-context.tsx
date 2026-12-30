@@ -3,6 +3,7 @@
 import {
   createContext,
   startTransition,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -75,6 +76,8 @@ interface SlotcityAnalyticsContextValue {
   getFeatureVariant: (flagKey: string) => string | undefined;
   identify: (userId: string, properties?: Record<string, unknown>) => void;
 }
+
+const AnalyticsCaptureContext = createContext<SlotcityAnalyticsContextValue["capture"]>(async () => {});
 
 const SlotcityAnalyticsContext = createContext<SlotcityAnalyticsContextValue>({
   browserIds: null,
@@ -263,7 +266,7 @@ export function SlotcityAnalyticsProvider({ children }: { children: ReactNode })
     }
   }, []);
 
-  const capture = async (
+  const capture = useCallback(async (
     event: PlatformEventName,
     payload: TrackerCapturePayload = {}
   ) => {
@@ -283,7 +286,7 @@ export function SlotcityAnalyticsProvider({ children }: { children: ReactNode })
     });
 
     await tracker.capture(event, payload);
-  };
+  }, [browserIds, userId]);
 
   useEffect(() => {
     if (!browserIds) {
@@ -321,6 +324,7 @@ export function SlotcityAnalyticsProvider({ children }: { children: ReactNode })
   };
 
   return (
+    <AnalyticsCaptureContext.Provider value={capture}>
     <SlotcityAnalyticsContext.Provider
       value={{
         browserIds,
@@ -338,9 +342,14 @@ export function SlotcityAnalyticsProvider({ children }: { children: ReactNode })
     >
       {children}
     </SlotcityAnalyticsContext.Provider>
+    </AnalyticsCaptureContext.Provider>
   );
 }
 
 export function useSlotcityAnalytics() {
   return useContext(SlotcityAnalyticsContext);
+}
+
+export function useSlotcityAnalyticsCapture() {
+  return useContext(AnalyticsCaptureContext);
 }
