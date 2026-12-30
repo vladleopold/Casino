@@ -121,7 +121,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
               src={promo.image}
               alt={promo.title}
               fill
-              sizes="(max-width: 920px) 100vw, 380px"
+              sizes="(max-width: 920px) 33vw, 380px"
               className="slotcity-promo-card-image"
             />
             <div className="slotcity-promo-card-overlay" />
