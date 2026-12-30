@@ -215,6 +215,10 @@ export function SlotcityAccountProvider({ children }: { children: ReactNode }) {
   }, [session]);
 
   useEffect(() => {
+    if (!pathname.endsWith("/registration")) {
+      return undefined;
+    }
+
     let isActive = true;
 
     void getProviders()
@@ -236,7 +240,7 @@ export function SlotcityAccountProvider({ children }: { children: ReactNode }) {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!isHydrated || !account) {
