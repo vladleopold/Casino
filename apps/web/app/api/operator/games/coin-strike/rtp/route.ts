@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { isOpsApp } from "../../../../../../../lib/app-kind";
-import { getOpsAdminSession } from "../../../../../../../lib/auth/ops-session";
+import { isOpsApp } from "../../../../../../lib/app-kind";
+import { getOpsAdminSession } from "../../../../../../lib/auth/ops-session";
 import {
   getRemoteCoinStrikeSandboxRtp,
   updateRemoteCoinStrikeSandboxRtp
-} from "../../../../../../../lib/auth/remote-store-users";
+} from "../../../../../../lib/auth/remote-store-users";
 
 export const runtime = "nodejs";
 
