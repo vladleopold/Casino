@@ -39,6 +39,7 @@ import {
   removeFinanceAdminUser,
   checkStorefrontDatabase
 } from "./storefront-auth.js";
+import coinStrikeRoutes from "./coin-strike-routes.js";
 
 const app = Fastify({
   logger: true
@@ -47,6 +48,8 @@ const app = Fastify({
 await app.register(cors, {
   origin: true
 });
+
+await app.register(coinStrikeRoutes);
 
 const geoSchema = z
   .object({
