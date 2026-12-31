@@ -3,19 +3,35 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "dist/**", ".directus/**"]
+      "outputs": [
+        ".next/**",
+        "dist/**",
+        ".directus/**"
+      ],
+      "tags": [
+        "ci"
+      ]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "tags": [
+        "ci"
+      ]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],
-      "outputs": []
+      "outputs": [],
+      "tags": [
+        "ci"
+      ]
     },
     "lint": {
       "dependsOn": ["^lint"],
-      "outputs": []
+      "outputs": [],
+      "tags": [
+        "ci"
+      ]
     }
   }
 }
