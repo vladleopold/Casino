@@ -99,9 +99,20 @@ jobs:
       - name: Promote verified Preview to Production
         run: vercel promote "${{ steps.preview.outputs.deployment_id }}" --scope "${VERCEL_TEAM_SLUG}" --yes --json
 
-      - name: Verify Production alias
+      - name: Verify Production alias points to the promoted Preview
         run: |
           set -euo pipefail
+          deployment_id="${{ steps.preview.outputs.deployment_id }}"
+          vercel ls slotcity --scope "${VERCEL_TEAM_SLUG}" --limit 100 \
+            --meta "originalDeploymentId=${deployment_id}" \
+            --json > "${RUNNER_TEMP}/promoted-deployments.json"
+
+          production_id="$(jq -r '[.deployments[] | select(.target == "production" and .state == "READY")] | sort_by(.createdAt) | last | .id // empty' "${RUNNER_TEMP}/promoted-deployments.json")"
+          if [[ -z "${production_id}" ]]; then
+            echo "Vercel did not report a READY Production promotion for ${deployment_id}."
+            exit 1
+          fi
+
           vercel inspect https://slotcite.vercel.app --scope "${VERCEL_TEAM_SLUG}" --json > "${RUNNER_TEMP}/production-alias.json"
-          jq -e '.target == "production" and (.aliases | index("slotcite.vercel.app") != null)' "${RUNNER_TEMP}/production-alias.json" >/dev/null
-          echo "slotcite.vercel.app resolves to a READY Production deployment."
+          jq -e --arg id "${production_id}" '.id == $id and .target == "production" and (.aliases | index("slotcite.vercel.app") != null)' "${RUNNER_TEMP}/production-alias.json" >/dev/null
+          echo "slotcite.vercel.app points to promoted Production deployment ${production_id}."
