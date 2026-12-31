@@ -8,6 +8,7 @@ import {
   inferDemoDeviceKind
 } from "@slotcity/cms-sdk";
 
+import { CoinStrikeSandbox } from "../../components/coin-strike-sandbox";
 import { GameLauncher } from "../../components/game-launcher";
 import { LayoutShell } from "../../components/layout-shell";
 import { MobileDock } from "../../components/mobile-dock";
@@ -95,13 +96,17 @@ export default async function GameDetailPage({
               <span>{page.gameType === "live" ? "Live casino" : "Slot"}</span>
             </div>
             <div className="slotcity-game-launch-shell">
-              <GameLauncher
-                slug={page.slug}
-                title={page.name}
-                provider={page.provider}
-                heroImage={page.heroImage}
-                launch={adaptGameLaunchForDevice(page.launch, deviceKind)}
-              />
+              {page.slug === "coin-strike" ? (
+                <CoinStrikeSandbox />
+              ) : (
+                <GameLauncher
+                  slug={page.slug}
+                  title={page.name}
+                  provider={page.provider}
+                  heroImage={page.heroImage}
+                  launch={adaptGameLaunchForDevice(page.launch, deviceKind)}
+                />
+              )}
             </div>
           </Reveal>
 
