@@ -10,7 +10,7 @@ const AUTH_API_URL = process.env.AUTH_API_URL?.trim().replace(/\/$/, "");
 const AUTH_SERVICE_API_KEY = process.env.AUTH_SERVICE_API_KEY?.trim();
 
 interface RequestOptions {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PATCH";
   body?: Record<string, unknown>;
   service?: boolean;
 }
@@ -345,4 +345,119 @@ export async function getRemoteStorefrontUserFinanceProfile(userId: string) {
   );
 
   return payload.profile ?? null;
+}
+
+
+export interface RemoteCoinStrikeSandboxRound {
+  roundId: string;
+  stakeCredits: number;
+  payoutCredits: number;
+  netCredits: number;
+  isWin: boolean;
+  rtpBps: number;
+  creditsBefore: number;
+  creditsAfter: number;
+  createdAt: string;
+}
+
+export interface RemoteCoinStrikeSandboxProfile {
+  gameId: "coin-strike";
+  mode: "sandbox";
+  credits: number;
+  initialCredits: number;
+  config: {
+    gameId: "coin-strike";
+    mode: "sandbox";
+    rtpBps: number;
+    updatedBy: string;
+    updatedAt: string;
+  };
+  stats: {
+    rounds: number;
+    wageredCredits: number;
+    returnedCredits: number;
+    actualRtpBps: number | null;
+  };
+  recentRounds: RemoteCoinStrikeSandboxRound[];
+}
+
+export interface RemoteCoinStrikeSandboxAdminStats {
+  rounds: number;
+  wageredCredits: number;
+  returnedCredits: number;
+  actualRtpBps: number | null;
+}
+
+export async function getRemoteCoinStrikeSandboxProfile(userId: string) {
+  const payload = await authRequest<{ profile?: RemoteCoinStrikeSandboxProfile | null }>(
+    `/games/coin-strike/sandbox?userId=${encodeURIComponent(userId)}`,
+    { service: true }
+  );
+
+  if (!payload.profile) {
+    throw new Error("Coin Strike sandbox profile is unavailable.");
+  }
+
+  return payload.profile;
+}
+
+export async function playRemoteCoinStrikeSandboxRound(input: {
+  userId: string;
+  stake: number;
+  idempotencyKey: string;
+}) {
+  const payload = await authRequest<{
+    round?: RemoteCoinStrikeSandboxRound | null;
+    credits?: number;
+    replayed?: boolean;
+  }>("/games/coin-strike/sandbox/round", {
+    method: "POST",
+    body: input,
+    service: true
+  });
+
+  if (!payload.round) {
+    throw new Error("Coin Strike sandbox server did not return a round.");
+  }
+
+  return {
+    round: payload.round,
+    credits: Number(payload.credits) || payload.round.creditsAfter,
+    replayed: Boolean(payload.replayed)
+  };
+}
+
+export async function getRemoteCoinStrikeSandboxRtp() {
+  const payload = await authRequest<{
+    config?: RemoteCoinStrikeSandboxProfile["config"] | null;
+    stats?: RemoteCoinStrikeSandboxAdminStats | null;
+  }>("/games/coin-strike/rtp", { service: true });
+
+  if (!payload.config || !payload.stats) {
+    throw new Error("Coin Strike sandbox RTP settings are unavailable.");
+  }
+
+  return {
+    config: payload.config,
+    stats: payload.stats
+  };
+}
+
+export async function updateRemoteCoinStrikeSandboxRtp(input: {
+  rtpBps: number;
+  updatedBy: string;
+}) {
+  const payload = await authRequest<{
+    config?: RemoteCoinStrikeSandboxProfile["config"] | null;
+  }>("/games/coin-strike/rtp", {
+    method: "PATCH",
+    body: input,
+    service: true
+  });
+
+  if (!payload.config) {
+    throw new Error("Coin Strike sandbox RTP update failed.");
+  }
+
+  return payload.config;
 }

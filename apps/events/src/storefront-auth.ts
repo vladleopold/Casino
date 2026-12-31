@@ -1478,3 +1478,14 @@ export async function touchUserSeen(userId: string) {
   await syncMirror(user);
   return user;
 }
+
+
+/** Shared PostgreSQL pool for isolated server-side game modules. */
+export function getStorefrontAuthPool() {
+  return getPool();
+}
+
+/** Ensures the account schema exists before game data references its users. */
+export async function ensureStorefrontAuthSchema() {
+  await ensureSchema();
+}
