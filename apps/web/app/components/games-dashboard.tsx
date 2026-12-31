@@ -1,29 +1,105 @@
 "use client";
 
-import React from "react";
+import { useEffect, useState } from "react";
 
-interface GameRow {
-  game: string;
-  provider: string;
-  bets: number;
-  wins: number;
-  ggr: number;
-  rtp: number;
-  players: number;
-  avgBet: number;
-  volatility: "Low" | "Medium" | "High";
-  status: "Active" | "Inactive" | "Paused";
+interface RtpConfig {
+  gameId: "coin-strike";
+  mode: "sandbox";
+  rtpBps: number;
+  updatedBy: string;
+  updatedAt: string;
 }
 
-const SAMPLE_GAMES: GameRow[] = [
-  { game: "Sweet Bonanza", provider: "Pragmatic Play", bets: 256430, wins: 231890, ggr: 24540, rtp: 96.45, players: 2431, avgBet: 1.25, volatility: "High", status: "Active" },
-  { game: "Gates of Olympus", provider: "Pragmatic Play", bets: 198450, wins: 179530, ggr: 18920, rtp: 95.32, players: 1987, avgBet: 1.35, volatility: "High", status: "Active" },
-  { game: "Wanted Dead or a Wild", provider: "Hacksaw Gaming", bets: 165780, wins: 150110, ggr: 15670, rtp: 96.10, players: 1876, avgBet: 1.42, volatility: "High", status: "Active" },
-  { game: "Book of Dead", provider: "Play'n GO", bets: 132890, wins: 120550, ggr: 12340, rtp: 94.85, players: 1543, avgBet: 1.28, volatility: "Medium", status: "Active" },
-  { game: "Big Bass Splash", provider: "Pragmatic Play", bets: 98750, wins: 88900, ggr: 9850, rtp: 96.78, players: 1234, avgBet: 1.18, volatility: "Medium", status: "Active" }
-];
+interface AdminStats {
+  rounds: number;
+  wageredCredits: number;
+  returnedCredits: number;
+  actualRtpBps: number | null;
+}
+
+interface RtpPayload {
+  config: RtpConfig;
+  stats: AdminStats;
+}
+
+function formatCredits(value: number) {
+  return new Intl.NumberFormat("uk-UA").format(value);
+}
 
 export function GamesDashboard({ operator }: { operator: { email: string; role: string } }) {
+  const [data, setData] = useState<RtpPayload | null>(null);
+  const [rtpValue, setRtpValue] = useState("96.00");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = async () => {
+    setError(null);
+    const response = await fetch("/api/operator/games/coin-strike/rtp", { cache: "no-store" });
+    const payload = (await response.json().catch(() => null)) as
+      | ({ ok?: boolean; error?: string } & Partial<RtpPayload>)
+      | null;
+
+    if (!response.ok || !payload?.ok || !payload.config || !payload.stats) {
+      throw new Error(payload?.error ?? "rtp_load_failed");
+    }
+
+    setData({ config: payload.config, stats: payload.stats });
+    setRtpValue((payload.config.rtpBps / 100).toFixed(2));
+  };
+
+  useEffect(() => {
+    let active = true;
+    void load()
+      .catch((reason) => {
+        if (active) setError(reason instanceof Error ? reason.message : "rtp_load_failed");
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const save = async () => {
+    const percent = Number(rtpValue);
+    if (!Number.isFinite(percent) || percent < 85 || percent > 100) {
+      setError("Дозволений діапазон тестового RTP: 85.00–100.00%.");
+      return;
+    }
+
+    setIsSaving(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const response = await fetch("/api/operator/games/coin-strike/rtp", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ rtpBps: Math.round(percent * 100) })
+      });
+      const payload = (await response.json().catch(() => null)) as
+        | { ok?: boolean; error?: string; config?: RtpConfig }
+        | null;
+
+      if (!response.ok || !payload?.ok || !payload.config) {
+        throw new Error(payload?.error ?? "rtp_save_failed");
+      }
+
+      setNotice("Тестовий RTP оновлено. Нове значення застосовується до наступних раундів.");
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "rtp_save_failed");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const canEdit = operator.role === "super_admin";
+
   return (
     <section className="slotcity-wallet-shell">
       <aside className="slotcity-wallet-sidebar">
@@ -35,16 +111,16 @@ export function GamesDashboard({ operator }: { operator: { email: string; role: 
         <nav className="slotcity-wallet-nav">
           <a href="/operator/payments" className="slotcity-wallet-nav-item">Payments</a>
           <a href="/operator/users" className="slotcity-wallet-nav-item">Admin Access</a>
-          <a href="/operator/games" className="slotcity-wallet-nav-item is-active">Games</a>
+          <a href="/operator/games" className="slotcity-wallet-nav-item is-active">Games · Sandbox</a>
         </nav>
 
         <div className="slotcity-wallet-support">
-          <strong>Support Chat</strong>
-          <span>12 online</span>
+          <strong>Game service</strong>
+          <span>Server-side sandbox</span>
         </div>
 
         <div className="slotcity-wallet-admin">
-          <div className="slotcity-wallet-admin-avatar">{(operator.email.slice(0,1)||"A").toUpperCase()}</div>
+          <div className="slotcity-wallet-admin-avatar">{(operator.email.slice(0, 1) || "A").toUpperCase()}</div>
           <div>
             <strong>{operator.email}</strong>
             <span>{operator.role}</span>
@@ -55,82 +131,93 @@ export function GamesDashboard({ operator }: { operator: { email: string; role: 
       <div className="slotcity-wallet-main">
         <header className="slotcity-wallet-topbar">
           <div>
-            <h1>Game Analytics</h1>
-            <p>Overview — real time summary</p>
+            <h1>Coin Strike · Sandbox</h1>
+            <p>Тестовий сервер раундів і параметрів RTP</p>
           </div>
-
-          <div className="slotcity-wallet-topbar-actions">
-            <span>Server Time: {new Intl.DateTimeFormat("uk-UA", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date())} UTC</span>
-            <span className="slotcity-wallet-topbar-divider" />
-            <button type="button" className="slotcity-wallet-refresh">Refresh</button>
-          </div>
+          <button
+            type="button"
+            className="slotcity-wallet-refresh"
+            onClick={() => {
+              setIsLoading(true);
+              void load().catch((reason) => setError(reason instanceof Error ? reason.message : "rtp_load_failed"))
+                .finally(() => setIsLoading(false));
+            }}
+          >
+            Оновити
+          </button>
         </header>
 
-        <section className="slotcity-wallet-stat-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 12 }}>
+        <div className="slotcity-wallet-stat-row" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
           <div className="slotcity-wallet-mini-card">
-            <strong>€124,321</strong>
-            <div style={{ color: 'var(--slotcity-admin-muted)' }}>Total GGR</div>
+            <strong>{data ? data.config.rtpBps / 100 + "%" : "—"}</strong>
+            <div style={{ color: "var(--slotcity-admin-muted)" }}>Цільовий RTP</div>
           </div>
           <div className="slotcity-wallet-mini-card">
-            <strong>1,258,430</strong>
-            <div style={{ color: 'var(--slotcity-admin-muted)' }}>Total Bets</div>
+            <strong>{data ? data.stats.rounds.toLocaleString("uk-UA") : "—"}</strong>
+            <div style={{ color: "var(--slotcity-admin-muted)" }}>Тестових раундів</div>
           </div>
           <div className="slotcity-wallet-mini-card">
-            <strong>€1,134,210</strong>
-            <div style={{ color: 'var(--slotcity-admin-muted)' }}>Total Wins</div>
+            <strong>{data ? formatCredits(data.stats.wageredCredits) : "—"}</strong>
+            <div style={{ color: "var(--slotcity-admin-muted)" }}>Ставлено тест-кредитів</div>
           </div>
           <div className="slotcity-wallet-mini-card">
-            <strong>95.23%</strong>
-            <div style={{ color: 'var(--slotcity-admin-muted)' }}>RTP</div>
+            <strong>{data && data.stats.actualRtpBps !== null ? (data.stats.actualRtpBps / 100).toFixed(2) + "%" : "—"}</strong>
+            <div style={{ color: "var(--slotcity-admin-muted)" }}>Фактичний RTP вибірки</div>
           </div>
+        </div>
+
+        <section className="slotcity-wallet-mini-card" style={{ marginTop: 16, padding: 20, maxWidth: 760 }}>
+          <h2 style={{ marginTop: 0 }}>Налаштування тестового RTP</h2>
+          <p style={{ color: "var(--slotcity-admin-muted)" }}>
+            Параметр діє лише на власну демонстраційну модель Coin Strike. Він не змінює RTP зовнішнього провайдера Playson або грошові операції.
+          </p>
+
+          <label style={{ display: "grid", gap: 8, maxWidth: 320 }}>
+            <span>Цільовий RTP, %</span>
+            <input
+              type="number"
+              min={85}
+              max={100}
+              step={0.01}
+              value={rtpValue}
+              disabled={!canEdit || isLoading || isSaving}
+              onChange={(event) => setRtpValue(event.target.value)}
+              style={{ padding: "12px 14px", borderRadius: 10, border: "1px solid var(--slotcity-admin-border, rgba(255,255,255,.16))", background: "var(--slotcity-admin-panel, #101820)", color: "inherit" }}
+            />
+          </label>
+
+          <p style={{ color: "var(--slotcity-admin-muted)", fontSize: 13 }}>
+            Модель: виграш повертає 2× ставку; шанс виграшу дорівнює половині цільового RTP. Наприклад, 96% RTP = 48% шанс 2×. Значення кожного раунду зберігається окремо.
+          </p>
+
+          {!canEdit ? <p>Зміна параметрів доступна лише super_admin.</p> : null}
+          {error ? <p role="alert" style={{ color: "#f5a0a0" }}>{error}</p> : null}
+          {notice ? <p role="status" style={{ color: "#87d9ad" }}>{notice}</p> : null}
+
+          <button
+            type="button"
+            className="slotcity-cta slotcity-cta-primary"
+            onClick={() => void save()}
+            disabled={!canEdit || isLoading || isSaving || !data}
+          >
+            {isSaving ? "Зберігаємо…" : "Зберегти тестовий RTP"}
+          </button>
+
+          {data ? (
+            <div style={{ marginTop: 14, color: "var(--slotcity-admin-muted)", fontSize: 12 }}>
+              Остання зміна: {new Date(data.config.updatedAt).toLocaleString("uk-UA")} · {data.config.updatedBy}
+            </div>
+          ) : null}
         </section>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 12, marginTop: 12 }}>
-          <div className="slotcity-wallet-mini-card" style={{ minHeight: 260 }}>
-            <strong style={{ display: 'block', marginBottom: 8 }}>GGR Over Time (Top Games)</strong>
-            <div style={{ height: 180, background: 'linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))', borderRadius: 8 }} />
-          </div>
-
-          <div className="slotcity-wallet-mini-card" style={{ minHeight: 260 }}>
-            <strong style={{ display: 'block', marginBottom: 8 }}>RTP Comparison</strong>
-            <div style={{ height: 180, background: 'linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))', borderRadius: 8 }} />
-          </div>
+        <div className="slotcity-wallet-mini-card" style={{ marginTop: 16, padding: 18 }}>
+          <strong>Режим ізольованої симуляції</strong>
+          <p style={{ color: "var(--slotcity-admin-muted)", marginBottom: 0 }}>
+            Використовуються окремі таблиці sandbox-кредитів і раундів. Нарахування не впливають на основний баланс, фінансовий ledger, поповнення або виведення.
+          </p>
         </div>
 
-        <div style={{ marginTop: 16 }}>
-          <div className="slotcity-wallet-mini-card" style={{ padding: 8 }}>
-            <strong style={{ display: 'block', marginBottom: 8 }}>Game List</strong>
-            <div className="slotcity-wallet-table">
-              <div className="slotcity-wallet-table-head" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr 0.9fr 0.9fr 0.9fr 0.9fr 0.8fr' }}>
-                <span>Game</span>
-                <span>Provider</span>
-                <span>Bets</span>
-                <span>Wins</span>
-                <span>GGR</span>
-                <span>RTP</span>
-                <span>Players</span>
-                <span>Avg Bet</span>
-                <span>Volatility</span>
-                <span>Status</span>
-              </div>
-
-              {SAMPLE_GAMES.map((row) => (
-                <div key={row.game} className="slotcity-wallet-table-row" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr 0.9fr 0.9fr 0.9fr 0.9fr 0.8fr' }}>
-                  <span>{row.game}</span>
-                  <span>{row.provider}</span>
-                  <strong>{row.bets.toLocaleString()}</strong>
-                  <span>{row.wins.toLocaleString()}</span>
-                  <strong>{`€${row.ggr.toLocaleString()}`}</strong>
-                  <span>{row.rtp.toFixed(2)}%</span>
-                  <span>{row.players.toLocaleString()}</span>
-                  <span>€{row.avgBet.toFixed(2)}</span>
-                  <span>{row.volatility}</span>
-                  <em className={row.status === 'Active' ? 'is-approved' : 'is-rejected'}>{row.status}</em>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {isLoading ? <p>Завантаження параметрів…</p> : null}
       </div>
     </section>
   );
