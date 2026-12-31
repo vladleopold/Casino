@@ -55,7 +55,7 @@ jobs:
           fi
 
           check_runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs?per_page=100")"
-          jq -e '(.check_runs | length) > 0 and all(.check_runs[]; .status == "completed" and .conclusion == "success")' <<< "${check_runs}" >/dev/null
+          jq -e '(.check_runs | group_by([.name, .app.slug]) | map(max_by(.completed_at // .started_at))) as $latest | ($latest | length) > 0 and all($latest[]; .status == "completed" and .conclusion == "success")' <<< "${check_runs}" >/dev/null
 
           combined_status="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/status" --jq '.state')"
           if [[ "${combined_status}" != "success" ]]; then
