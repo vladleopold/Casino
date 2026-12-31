@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "tsc -p tsconfig.json --noEmit"
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test:coin-strike-sandbox": "tsx --test src/coin-strike-engine.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",
