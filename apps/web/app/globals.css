@@ -2136,6 +2136,34 @@ a {
   gap: 12px;
 }
 
+.slotcity-hero-image-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  overflow: hidden;
+  background: #10151d;
+}
+.slotcity-hero-image-placeholder span {
+  background: #a77d24;
+  opacity: 0.88;
+}
+.slotcity-hero-image-placeholder span:nth-child(3n) { background: #d1a83e; }
+.slotcity-hero-image-placeholder span:nth-child(4n) { background: #6d5526; }
+.slotcity-hero-image-placeholder span:nth-child(5n) { background: #e2c36b; }
+.slotcity-hero-image-placeholder span:nth-child(7n) { background: #3b3020; }
+.slotcity-hero-slider.accent-violet .slotcity-hero-image-placeholder span { background: #7952a5; }
+.slotcity-hero-slider.accent-violet .slotcity-hero-image-placeholder span:nth-child(3n) { background: #ad86d4; }
+.slotcity-hero-slider.accent-violet .slotcity-hero-image-placeholder span:nth-child(4n) { background: #49365f; }
+.slotcity-hero-slider.accent-violet .slotcity-hero-image-placeholder span:nth-child(5n) { background: #c6a8e8; }
+.slotcity-hero-slider.accent-green .slotcity-hero-image-placeholder span { background: #287b50; }
+.slotcity-hero-slider.accent-green .slotcity-hero-image-placeholder span:nth-child(3n) { background: #49ad75; }
+.slotcity-hero-slider.accent-green .slotcity-hero-image-placeholder span:nth-child(4n) { background: #194e38; }
+.slotcity-hero-slider.accent-green .slotcity-hero-image-placeholder span:nth-child(5n) { background: #8ac99f; }
+
 .slotcity-hero-slider-frame {
   position: relative;
   min-height: 456px;
@@ -2960,6 +2988,43 @@ a {
 .slotcity-game-grid-experiment {
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
+
+.slotcity-game-media {
+  isolation: isolate;
+}
+.slotcity-game-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  background: #10151d;
+}
+.slotcity-game-placeholder span { background: #a77d24; }
+.slotcity-game-placeholder span:nth-child(3n) { background: #d1a83e; }
+.slotcity-game-placeholder span:nth-child(4n) { background: #6d5526; }
+.slotcity-game-placeholder span:nth-child(5n) { background: #e2c36b; }
+.slotcity-game-media-tone-violet .slotcity-game-placeholder span { background: #7952a5; }
+.slotcity-game-media-tone-violet .slotcity-game-placeholder span:nth-child(3n) { background: #ad86d4; }
+.slotcity-game-media-tone-violet .slotcity-game-placeholder span:nth-child(4n) { background: #49365f; }
+.slotcity-game-media-tone-violet .slotcity-game-placeholder span:nth-child(5n) { background: #c6a8e8; }
+.slotcity-game-media-tone-green .slotcity-game-placeholder span { background: #287b50; }
+.slotcity-game-media-tone-green .slotcity-game-placeholder span:nth-child(3n) { background: #49ad75; }
+.slotcity-game-media-tone-green .slotcity-game-placeholder span:nth-child(4n) { background: #194e38; }
+.slotcity-game-media-tone-green .slotcity-game-placeholder span:nth-child(5n) { background: #8ac99f; }
+.slotcity-game-media-tone-blue .slotcity-game-placeholder span { background: #285a86; }
+.slotcity-game-media-tone-blue .slotcity-game-placeholder span:nth-child(3n) { background: #4388bd; }
+.slotcity-game-media-tone-blue .slotcity-game-placeholder span:nth-child(4n) { background: #193b5a; }
+.slotcity-game-media-tone-blue .slotcity-game-placeholder span:nth-child(5n) { background: #8ab7d9; }
+.slotcity-game-art {
+  z-index: 1;
+  opacity: 0;
+  object-fit: cover;
+  transition: opacity 160ms ease;
+}
+.slotcity-game-art.is-loaded { opacity: 1; }
 
 .slotcity-game-media {
   display: block;
@@ -5361,7 +5426,6 @@ a {
     background:
       linear-gradient(90deg, rgba(8, 11, 14, 0.94) 0%, rgba(11, 17, 22, 0.86) 58%, rgba(11, 17, 22, 0.22) 100%),
       radial-gradient(circle at 18% 24%, rgba(34, 197, 93, 0.24), transparent 38%),
-      url("/slotcity/assets/promos/welcome_pack.png") right -24px center / 44% auto no-repeat,
       #0b0d11;
   }
 
@@ -9417,5 +9481,53 @@ a {
   .slotcity-wallet-table-head-payouts,
   .slotcity-wallet-table-row-payouts {
     min-width: 1100px;
+  }
+}
+
+.slotcity-reveal-pending {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.slotcity-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 550ms ease-out var(--slotcity-reveal-delay, 0s),
+    transform 550ms ease-out var(--slotcity-reveal-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slotcity-reveal-pending,
+  .slotcity-reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+
+.slotcity-header-fallback {
+  height: 64px;
+  margin: 0 8px;
+}
+
+.slotcity-section-nav-fallback {
+  display: none;
+}
+
+@media (max-width: 920px) and (min-width: 641px) {
+  .slotcity-section-nav-fallback {
+    display: block;
+    width: min(100%, calc(100% - 16px));
+    height: 54px;
+    margin: 10px auto 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .slotcity-header-fallback {
+    height: 56px;
+    margin: 0 4px;
   }
 }

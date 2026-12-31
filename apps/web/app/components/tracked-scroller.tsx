@@ -3,7 +3,7 @@
 import { useRef, type PropsWithChildren } from "react";
 
 import type { TrackerCapturePayload } from "@slotcity/tracking";
-import { useSlotcityAnalytics } from "./analytics-context";
+import { useSlotcityAnalyticsCapture } from "./analytics-context";
 
 interface TrackedScrollerProps extends PropsWithChildren {
   className?: string;
@@ -16,7 +16,7 @@ export function TrackedScroller({
   children
 }: TrackedScrollerProps) {
   const hasTrackedScrollRef = useRef(false);
-  const { capture } = useSlotcityAnalytics();
+  const capture = useSlotcityAnalyticsCapture();
 
   return (
     <div

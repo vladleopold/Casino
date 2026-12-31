@@ -15,16 +15,16 @@ import { SideRail } from "./components/side-rail";
 import { TopIconCarousel } from "./components/top-icon-carousel";
 
 export const metadata: Metadata = {
-  title: "Онлайн-казино та слоти в Україні",
+  title: "Онлайн-казино SlotCity в Україні",
   description:
-    "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
+    "SlotCity — ігрові розділи, live-розваги та актуальна інформація про платформу. Відповідальна гра. 21+.",
   alternates: {
     canonical: "/"
   },
   openGraph: {
-    title: "Онлайн-казино та слоти в Україні | SlotCity",
+    title: "Онлайн-казино SlotCity в Україні",
     description:
-      "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
+      "SlotCity — ігрові розділи, live-розваги та актуальна інформація про платформу. Відповідальна гра. 21+.",
     url: "/",
     type: "website"
   }
@@ -104,7 +104,7 @@ export default async function HomePage() {
         }))}
       />
 
-      <h1 className="slotcity-sr-only">SlotCity — онлайн-казино та слоти в Україні</h1>
+      <h1 className="slotcity-sr-only">SlotCity — онлайн-казино в Україні</h1>
 
       <Reveal
         className="slotcity-promo-strip"
@@ -139,7 +139,7 @@ export default async function HomePage() {
               src={promo.image}
               alt={promo.title}
               fill
-              sizes="(max-width: 920px) 100vw, 380px"
+              sizes="(max-width: 920px) 33vw, 380px"
               className="slotcity-promo-card-image"
             />
             <div className="slotcity-promo-card-overlay" />

@@ -121,7 +121,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
               src={promo.image}
               alt={promo.title}
               fill
-              sizes="(max-width: 920px) 100vw, 380px"
+              sizes="(max-width: 920px) 33vw, 380px"
               className="slotcity-promo-card-image"
             />
             <div className="slotcity-promo-card-overlay" />
@@ -140,12 +140,13 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
         enabledClassName="slotcity-hero-grid-experiment"
         surfaceId="catalog_hero"
       >
-        <Reveal className="slotcity-hero-card slotcity-hero-card-primary">
+        <div className="slotcity-hero-card slotcity-hero-card-primary">
           <Image
             src="/slotcity/assets/hero-card-live.webp"
             alt="Каталог слотів"
             fill
             priority
+            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
@@ -185,7 +186,7 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
             </div>
             <HeroDots />
           </div>
-        </Reveal>
+        </div>
 
         <Reveal className="slotcity-hero-card slotcity-catalog-console" delay={0.08}>
           <Image

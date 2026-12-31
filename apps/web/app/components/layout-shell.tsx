@@ -1,15 +1,18 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { DomInspector } from "./dom-inspector";
 import { Header } from "./header";
 import { SiteSectionNav } from "./site-section-nav";
-import { Sidebar } from "./sidebar";
 
-export function LayoutShell({ 
+const Sidebar = lazy(() =>
+  import("./sidebar").then((module) => ({ default: module.Sidebar }))
+);
+
+export function LayoutShell({
   children,
-  route 
-}: { 
+  route
+}: {
   children: React.ReactNode;
   route?: string;
 }) {
@@ -32,19 +35,15 @@ export function LayoutShell({
   return (
     <>
       <Suspense fallback={null}>
-        <Sidebar
-          isOpen={isSidebarOpen}
-          onClose={() => setIsSidebarOpen(false)}
-        />
+        {isSidebarOpen ? (
+          <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+        ) : null}
       </Suspense>
       <div className="slotcity-layout-shell">
-        <Suspense fallback={null}>
-          <Header
-            onMenuClick={() => setIsSidebarOpen(true)}
-            route={route}
-          />
+        <Suspense fallback={<div className="slotcity-header-fallback" aria-hidden="true" />}>
+          <Header onMenuClick={() => setIsSidebarOpen(true)} route={route} />
         </Suspense>
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="slotcity-section-nav-fallback" aria-hidden="true" />}>
           <SiteSectionNav route={route} />
         </Suspense>
         <DomInspector />

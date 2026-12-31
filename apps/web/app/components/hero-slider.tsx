@@ -15,6 +15,8 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [backdropLoadedId, setBackdropLoadedId] = useState<string | null>(null);
+  const [artLoadedId, setArtLoadedId] = useState<string | null>(null);
 
   const activeSlide = slides[currentIndex];
 
@@ -25,6 +27,11 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
   const previousSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
   }, [slides.length]);
+
+  useEffect(() => {
+    setBackdropLoadedId(null);
+    setArtLoadedId(null);
+  }, [activeSlide.id]);
 
   useEffect(() => {
     if (isPaused) {
@@ -45,15 +52,21 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
       <div className="slotcity-hero-slider-stage">
         <div className="slotcity-hero-slider-frame">
           <div className="slotcity-hero-slider-backdrop">
-            <Image
-              key={`${activeSlide.id}-backdrop`}
-              src={activeSlide.image}
-              alt={activeSlide.title}
-              fill
-              priority
-              sizes="(max-width: 920px) 100vw, 1232px"
-              className="slotcity-hero-slider-image"
-            />
+            {backdropLoadedId !== activeSlide.id ? <HeroImagePlaceholder /> : null}
+            {
+              <Image
+                key={`${activeSlide.id}-backdrop`}
+                src={activeSlide.image}
+                alt={activeSlide.title}
+                fill
+                priority={currentIndex === 0}
+                loading={currentIndex === 0 ? "eager" : "lazy"}
+                fetchPriority={currentIndex === 0 ? "high" : "auto"}
+                sizes="(max-width: 920px) 100vw, 1232px"
+                className="slotcity-hero-slider-image"
+                onLoad={() => setBackdropLoadedId(activeSlide.id)}
+              />
+            }
             <div className="slotcity-hero-slider-overlay" />
             <div className="slotcity-hero-slider-sheen" />
           </div>
@@ -111,14 +124,21 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
               </div>
 
               <div className="slotcity-hero-slider-art-card">
-                <Image
-                  key={activeSlide.id}
-                  src={activeSlide.image}
-                  alt={activeSlide.title}
-                  fill
-                  sizes="(max-width: 920px) 100vw, 620px"
-                  className="slotcity-hero-slider-art-image"
-                />
+                {artLoadedId !== activeSlide.id ? <HeroImagePlaceholder /> : null}
+                {
+                  <Image
+                    key={activeSlide.id}
+                    src={activeSlide.image}
+                    alt={activeSlide.title}
+                    fill
+                    priority={currentIndex === 0}
+                    loading={currentIndex === 0 ? "eager" : "lazy"}
+                    fetchPriority={currentIndex === 0 ? "high" : "auto"}
+                    sizes="(max-width: 920px) 100vw, 620px"
+                    className="slotcity-hero-slider-art-image"
+                    onLoad={() => setArtLoadedId(activeSlide.id)}
+                  />
+                }
                 <div className="slotcity-hero-slider-art-overlay" />
               </div>
 
@@ -166,5 +186,16 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
         </div>
       </div>
     </section>
+  );
+}
+
+
+function HeroImagePlaceholder() {
+  return (
+    <div className="slotcity-hero-image-placeholder" aria-hidden="true">
+      {Array.from({ length: 24 }, (_, index) => (
+        <span key={index} />
+      ))}
+    </div>
   );
 }

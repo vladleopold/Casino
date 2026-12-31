@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import type { PlatformEventName } from "@slotcity/analytics-schema";
 import type { TrackerCapturePayload } from "@slotcity/tracking";
-import { useSlotcityAnalytics } from "./analytics-context";
+import { useSlotcityAnalyticsCapture } from "./analytics-context";
 
 interface TrackedLinkProps {
   href: string;
@@ -37,7 +37,7 @@ export function TrackedLink({
   "aria-label": ariaLabelProp,
   onClick
 }: TrackedLinkProps) {
-  const { capture } = useSlotcityAnalytics();
+  const capture = useSlotcityAnalyticsCapture();
   const resolvedAriaLabel = ariaLabelProp ?? ariaLabel;
   const resolvedHref = typeof href === "string" && href.length > 0 ? href : "/";
 

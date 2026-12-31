@@ -40,6 +40,7 @@ import type {
   TournamentsRouteContent,
   VipRouteContent
 } from "./types";
+import { withGameFallback } from "./game-shelves.mjs";
 import {
   mockCatalogPageData,
   mockHomePageData,
@@ -445,6 +446,13 @@ function normalizeHomeRouteContent(content: HomeRouteContent): HomeRouteContent 
 function normalizeCatalogRouteContent(content: CatalogRouteContent): CatalogRouteContent {
   return {
     ...content,
+    // Empty Directus arrays are valid responses but must not blank the public game catalog.
+    topSlots: withGameFallback(content.topSlots, mockCatalogRouteContent.topSlots),
+    discoveryGames: withGameFallback(content.discoveryGames, mockCatalogRouteContent.discoveryGames),
+    bonusGames: withGameFallback(content.bonusGames, mockCatalogRouteContent.bonusGames),
+    liveGames: withGameFallback(content.liveGames, mockCatalogRouteContent.liveGames),
+    quickPicks: withGameFallback(content.quickPicks, mockCatalogRouteContent.quickPicks),
+    monthlyTop: withGameFallback(content.monthlyTop, mockCatalogRouteContent.monthlyTop),
     sideRailItems: normalizeSideRailItems(
       content.sideRailItems,
       mockCatalogRouteContent.sideRailItems
@@ -455,6 +463,11 @@ function normalizeCatalogRouteContent(content: CatalogRouteContent): CatalogRout
 function normalizeLiveRouteContent(content: LiveRouteContent): LiveRouteContent {
   return {
     ...content,
+    // Keep live shelves populated during empty/misconfigured CMS responses.
+    liveGames: withGameFallback(content.liveGames, mockLiveRouteContent.liveGames),
+    primeTables: withGameFallback(content.primeTables, mockLiveRouteContent.primeTables),
+    comebackTables: withGameFallback(content.comebackTables, mockLiveRouteContent.comebackTables),
+    slotCrossSell: withGameFallback(content.slotCrossSell, mockLiveRouteContent.slotCrossSell),
     sideRailItems: normalizeSideRailItems(content.sideRailItems, mockLiveRouteContent.sideRailItems)
   };
 }

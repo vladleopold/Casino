@@ -19,9 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Free SlotCity"
   },
   description: siteDescription,
-  alternates: { canonical: "/" },
   openGraph: {
-    url: siteUrl,
     type: "website",
     locale: "uk_UA",
     siteName: appConfig.siteName,

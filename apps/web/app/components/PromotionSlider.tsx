@@ -53,7 +53,6 @@ export function PromotionSlider({ slides }: { slides: PromoSliderSlideContent[] 
                 src={slide.image}
                 alt={slide.title}
                 fill
-                priority
                 className="slotcity-promo-image"
               />
               <div className="slotcity-promo-overlay" />

@@ -38,6 +38,24 @@ try {
   await page.locator("main").first().waitFor({ state: "visible" });
   console.log(`PASS: unhydrated header link opened ${page.url()} (HTTP ${response.status()})`);
 
+  const catalogGameCards = await page.locator("a.slotcity-game-card").count();
+  if (catalogGameCards === 0) {
+    throw new Error("Production /catalog rendered no game cards");
+  }
+  console.log(`PASS: production /catalog rendered ${catalogGameCards} game cards`);
+
+  const liveResponse = await page.goto(new URL("/live", origin).toString(), {
+    waitUntil: "domcontentloaded"
+  });
+  if (!liveResponse || liveResponse.status() !== 200) {
+    throw new Error(`Production /live returned HTTP ${liveResponse?.status() ?? "no response"}`);
+  }
+  const liveGameCards = await page.locator("a.slotcity-game-card").count();
+  if (liveGameCards === 0) {
+    throw new Error("Production /live rendered no game cards");
+  }
+  console.log(`PASS: production /live rendered ${liveGameCards} game cards`);
+
   // Verify the hydrated mobile dock uses the same working native catalog navigation.
   const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },

@@ -1,4 +1,4 @@
-import type { Route } from "next";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -11,6 +11,13 @@ import { LayoutShell } from "../components/layout-shell";
 import { MobileDock } from "../components/mobile-dock";
 import { SideRail } from "../components/side-rail";
 import { SiteFooter } from "../components/site-footer";
+
+export const metadata: Metadata = {
+  title: "Live Casino — живі ігри SlotCity",
+  description: "Переглядайте live casino SlotCity: живі столи, дилери та ігрові формати. Відповідальна гра. 21+.",
+  alternates: { canonical: "/live" },
+  openGraph: { title: "Live Casino — SlotCity", description: "Живі столи та live-ігри SlotCity. Відповідальна гра. 21+.", url: "/live", type: "website" }
+};
 
 const sideRailItems = [
   { id: "lobby", label: "Lobby", short: "L" },
@@ -97,7 +104,7 @@ export default async function LivePage() {
               src={promo.image}
               alt={promo.title}
               fill
-              sizes="(max-width: 920px) 100vw, 380px"
+              sizes="(max-width: 920px) 33vw, 380px"
               className="slotcity-promo-card-image"
             />
             <div className="slotcity-promo-card-overlay" />
@@ -110,12 +117,13 @@ export default async function LivePage() {
       </Reveal>
 
       <section className="slotcity-hero-grid slotcity-live-hero-grid">
-        <Reveal className="slotcity-hero-card slotcity-hero-card-primary">
+        <div className="slotcity-hero-card slotcity-hero-card-primary">
           <Image
             src="/slotcity/assets/promos/city-vip-slider.webp"
             alt="Live casino hero"
             fill
             priority
+            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 760px"
             className="slotcity-hero-image"
           />
@@ -154,7 +162,7 @@ export default async function LivePage() {
             </div>
             <HeroDots />
           </div>
-        </Reveal>
+        </div>
 
         <Reveal className="slotcity-hero-card slotcity-live-console" delay={0.08}>
           <Image
