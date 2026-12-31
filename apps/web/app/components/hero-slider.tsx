@@ -17,6 +17,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [imagesReady, setImagesReady] = useState(false);
+  const [loadedImageId, setLoadedImageId] = useState<string | null>(null);
 
   const activeSlide = slides[currentIndex];
 
@@ -29,6 +30,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
   }, [slides.length]);
 
   useEffect(() => {
+    setLoadedImageId(null);
     const timer = window.setTimeout(() => setImagesReady(true), HERO_IMAGE_DEFER_MS);
     return () => window.clearTimeout(timer);
   }, []);
@@ -52,6 +54,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
       <div className="slotcity-hero-slider-stage">
         <div className="slotcity-hero-slider-frame">
           <div className="slotcity-hero-slider-backdrop">
+            {loadedImageId !== activeSlide.id ? <HeroImagePlaceholder /> : null}
             {imagesReady ? (
               <Image
                 key={`${activeSlide.id}-backdrop`}
@@ -61,6 +64,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
                 loading="lazy"
                 sizes="(max-width: 920px) 100vw, 1232px"
                 className="slotcity-hero-slider-image"
+                onLoad={() => setLoadedImageId(activeSlide.id)}
               />
             ) : null}
             <div className="slotcity-hero-slider-overlay" />
@@ -120,6 +124,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
               </div>
 
               <div className="slotcity-hero-slider-art-card">
+                {loadedImageId !== activeSlide.id ? <HeroImagePlaceholder /> : null}
                 {imagesReady ? (
                   <Image
                     key={activeSlide.id}
@@ -129,6 +134,7 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
                     loading="lazy"
                     sizes="(max-width: 920px) 100vw, 620px"
                     className="slotcity-hero-slider-art-image"
+                    onLoad={() => setLoadedImageId(activeSlide.id)}
                   />
                 ) : null}
                 <div className="slotcity-hero-slider-art-overlay" />
@@ -178,5 +184,16 @@ export function HeroSlider({ slides }: { slides: HeroSliderSlideContent[] }) {
         </div>
       </div>
     </section>
+  );
+}
+
+
+function HeroImagePlaceholder() {
+  return (
+    <div className="slotcity-hero-image-placeholder" aria-hidden="true">
+      {Array.from({ length: 24 }, (_, index) => (
+        <span key={index} />
+      ))}
+    </div>
   );
 }
