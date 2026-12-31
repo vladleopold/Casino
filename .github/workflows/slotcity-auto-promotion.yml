@@ -96,6 +96,12 @@ jobs:
 
           echo "deployment_id=${deployment_id}" >> "${GITHUB_OUTPUT}"
 
+      - name: Refresh short-lived Vercel OIDC token
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: team_VfqCwpoAkQwqxJYV5dLxxfsY
+          policy: pol_824b89d7-9bb7-4696-8aa9-c227edf4b380
+
       - name: Promote verified Preview to Production
         run: vercel promote "${{ steps.preview.outputs.deployment_id }}" --scope "${VERCEL_TEAM_SLUG}" --yes --json
 
