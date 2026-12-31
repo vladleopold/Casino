@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 
-import { authOptions } from "../../../../../../lib/auth/options";
+import { authOptions } from "../../../../../lib/auth/options";
 import {
   getRemoteCoinStrikeSandboxProfile,
   playRemoteCoinStrikeSandboxRound
-} from "../../../../../../lib/auth/remote-store-users";
+} from "../../../../../lib/auth/remote-store-users";
 
 export const runtime = "nodejs";
 
