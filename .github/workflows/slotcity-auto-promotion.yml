@@ -1,0 +1,107 @@
+name: SlotCity Auto Promotion
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
+  id-token: write
+
+concurrency:
+  group: slotcity-production-promotion
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      VERCEL_PROJECT_ID: prj_mfy0VNnhNGHGK1gIGfX4ufFbtAn5
+      VERCEL_TEAM_SLUG: leopoldus-projects
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Test Preview selection
+        run: node --test deploy/scripts/select-ready-vercel-preview.test.mjs
+
+      - name: Authenticate to Vercel with short-lived OIDC
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: team_VfqCwpoAkQwqxJYV5dLxxfsY
+          policy: pol_824b89d7-9bb7-4696-8aa9-c227edf4b380
+
+      - name: Install pinned Vercel CLI
+        run: npm install --global vercel@69.12.0
+
+      - name: Verify merged tree and successful checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          head_tree="$(gh api "repos/${GITHUB_REPOSITORY}/git/commits/${HEAD_SHA}" --jq '.tree.sha')"
+          merge_tree="$(gh api "repos/${GITHUB_REPOSITORY}/git/commits/${MERGE_SHA}" --jq '.tree.sha')"
+          if [[ "${head_tree}" != "${merge_tree}" ]]; then
+            echo "Merged tree differs from the Preview source; refusing promotion."
+            exit 1
+          fi
+
+          check_runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs?per_page=100")"
+          jq -e '(.check_runs | length) > 0 and all(.check_runs[]; .status == "completed" and .conclusion == "success")' <<< "${check_runs}" >/dev/null
+
+          combined_status="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/status" --jq '.state')"
+          if [[ "${combined_status}" != "success" ]]; then
+            echo "Combined commit status is ${combined_status}; refusing promotion."
+            exit 1
+          fi
+
+      - name: Wait for the newest matching Preview to become READY
+        id: preview
+        run: |
+          set -euo pipefail
+          deployment_id=""
+          for attempt in $(seq 1 30); do
+            vercel ls slotcity --scope "${VERCEL_TEAM_SLUG}" --limit 100 \
+              --meta "githubPrId=${PR_NUMBER}" \
+              --meta "githubCommitSha=${HEAD_SHA}" \
+              --json > "${RUNNER_TEMP}/vercel-deployments.json"
+
+            if ! selection="$(node deploy/scripts/select-ready-vercel-preview.mjs "${PR_NUMBER}" "${HEAD_SHA}" < "${RUNNER_TEMP}/vercel-deployments.json")"; then
+              echo "The newest matching Preview failed; refusing promotion."
+              exit 1
+            fi
+
+            state="$(jq -r '.status' <<< "${selection}")"
+            if [[ "${state}" == "ready" ]]; then
+              deployment_id="$(jq -r '.deploymentId' <<< "${selection}")"
+              break
+            fi
+
+            echo "Preview not ready yet (attempt ${attempt}/30): ${selection}"
+            sleep 20
+          done
+
+          if [[ -z "${deployment_id}" ]]; then
+            echo "No READY Preview for PR #${PR_NUMBER} and commit ${HEAD_SHA} after 10 minutes."
+            exit 1
+          fi
+
+          echo "deployment_id=${deployment_id}" >> "${GITHUB_OUTPUT}"
+
+      - name: Promote verified Preview to Production
+        run: vercel promote "${{ steps.preview.outputs.deployment_id }}" --scope "${VERCEL_TEAM_SLUG}" --yes --json
+
+      - name: Verify Production alias
+        run: |
+          set -euo pipefail
+          vercel inspect https://slotcite.vercel.app --scope "${VERCEL_TEAM_SLUG}" --json > "${RUNNER_TEMP}/production-alias.json"
+          jq -e '.target == "production" and (.aliases | index("slotcite.vercel.app") != null)' "${RUNNER_TEMP}/production-alias.json" >/dev/null
+          echo "slotcite.vercel.app resolves to a READY Production deployment."
