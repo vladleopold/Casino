@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +12,20 @@ import { LayoutShell } from "../components/layout-shell";
 import { MobileDock } from "../components/mobile-dock";
 import { SideRail } from "../components/side-rail";
 import { SiteFooter } from "../components/site-footer";
+export const metadata: Metadata = {
+  title: "Live-казино онлайн",
+  description: "Перегляньте live-розділ SlotCity: live-ігри, столи та доступні формати в одному місці. Ознайомтеся з правилами перед грою. 21+.",
+  alternates: {
+    canonical: "/live"
+  },
+  openGraph: {
+    title: "Live-казино онлайн — live-ігри та столи | SlotCity",
+    description: "Перегляньте live-розділ SlotCity: live-ігри, столи та доступні формати в одному місці. Ознайомтеся з правилами перед грою. 21+.",
+    url: "/live",
+    type: "website"
+  }
+};
+
 
 const sideRailItems = [
   { id: "lobby", label: "Lobby", short: "L" },
