@@ -1,0 +1,25 @@
+name: Finance admin security tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/web/lib/auth/finance-admin-policy.ts"
+      - "apps/web/test/finance-admin-policy.test.mjs"
+      - "apps/events/src/finance-admin-bootstrap-policy.ts"
+      - "apps/events/test/finance-admin-bootstrap-policy.test.mjs"
+      - "apps/web/lib/auth/finance-admin.ts"
+      - "apps/events/src/storefront-auth.ts"
+      - "package.json"
+      - ".github/workflows/finance-admin-security.yml"
+
+jobs:
+  security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run finance admin regression tests
+        run: node --experimental-strip-types --test apps/web/test/finance-admin-policy.test.mjs apps/events/test/finance-admin-bootstrap-policy.test.mjs

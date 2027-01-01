@@ -1,4 +1,9 @@
-const DEFAULT_FINANCE_SUPER_ADMIN_EMAIL = "vladyslavchaplygin@gmail.com";
+import {
+  hasFinanceAdminServiceConfig,
+  resolveFinanceAdminUser,
+  resolveFinanceAdminUsers
+} from "./finance-admin-policy";
+
 const AUTH_API_URL = process.env.AUTH_API_URL?.trim().replace(/\/$/, "");
 const AUTH_SERVICE_API_KEY = process.env.AUTH_SERVICE_API_KEY?.trim();
 
@@ -16,28 +21,6 @@ function normalizeEmail(value: string) {
   return value.trim().toLowerCase();
 }
 
-function getFallbackAdmins(): FinanceAdminUser[] {
-  const raw = process.env.FINANCE_ADMIN_EMAILS?.trim();
-  const emails = raw
-    ? raw
-        .split(",")
-        .map((value) => normalizeEmail(value))
-        .filter(Boolean)
-    : [DEFAULT_FINANCE_SUPER_ADMIN_EMAIL];
-
-  return Array.from(new Set(emails)).map((email, index) => ({
-    adminId: `fallback_${index + 1}`,
-    email,
-    role: (email === DEFAULT_FINANCE_SUPER_ADMIN_EMAIL ? "super_admin" : "admin") as
-      | "super_admin"
-      | "admin",
-    status: "active" as const,
-    createdAt: new Date(0).toISOString(),
-    updatedAt: new Date(0).toISOString(),
-    createdBy: "system"
-  }));
-}
-
 async function authAdminRequest<T>(
   path: string,
   options: {
@@ -45,15 +28,13 @@ async function authAdminRequest<T>(
     body?: Record<string, unknown>;
   } = {}
 ) {
-  if (!AUTH_API_URL) {
-    throw new Error("AUTH_API_URL is not configured.");
+  if (!hasFinanceAdminServiceConfig(AUTH_API_URL, AUTH_SERVICE_API_KEY)) {
+    throw new Error("Finance admin service URL and API key must be configured.");
   }
 
-  const headers: Record<string, string> = {};
-
-  if (AUTH_SERVICE_API_KEY) {
-    headers["x-auth-service-key"] = AUTH_SERVICE_API_KEY;
-  }
+  const headers: Record<string, string> = {
+    "x-auth-service-key": AUTH_SERVICE_API_KEY!
+  };
 
   if (options.body) {
     headers["content-type"] = "application/json";
@@ -83,14 +64,14 @@ async function authAdminRequest<T>(
 
 export async function listFinanceAdminUsers() {
   if (!AUTH_API_URL) {
-    return getFallbackAdmins();
+    return [];
   }
 
   try {
     const payload = await authAdminRequest<{ admins?: FinanceAdminUser[] }>("/finance-admin-users");
-    return payload.admins?.length ? payload.admins : getFallbackAdmins();
+    return resolveFinanceAdminUsers(payload.admins);
   } catch {
-    return getFallbackAdmins();
+    return [];
   }
 }
 
@@ -102,7 +83,7 @@ export async function getFinanceAdminUserByEmail(email?: string | null) {
   const normalizedEmail = normalizeEmail(email);
 
   if (!AUTH_API_URL) {
-    return getFallbackAdmins().find((admin) => admin.email === normalizedEmail) ?? null;
+    return null;
   }
 
   try {
@@ -110,9 +91,9 @@ export async function getFinanceAdminUserByEmail(email?: string | null) {
       `/finance-admin-users/by-email/${encodeURIComponent(normalizedEmail)}`
     );
 
-    return payload.admin ?? null;
+    return resolveFinanceAdminUser(payload.admin);
   } catch {
-    return getFallbackAdmins().find((admin) => admin.email === normalizedEmail) ?? null;
+    return null;
   }
 }
 
