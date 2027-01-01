@@ -31,6 +31,9 @@ jobs:
       - name: Typecheck web
         run: corepack pnpm --filter web typecheck
 
+      - name: Test SEO promotion detail metadata
+        run: node --test infra/tests/seo-promotion-detail-metadata.test.mjs
+
       - name: Build events
         run: corepack pnpm --filter events build
 
