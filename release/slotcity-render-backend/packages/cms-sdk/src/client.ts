@@ -154,6 +154,29 @@ interface DirectusSectionItemRecord {
   image_url?: string | null;
 }
 
+const DIRECTUS_BANNER_FIELDS = [
+  "slug", "route", "kind", "position", "kicker", "title", "body", "href",
+  "primary_label", "primary_href", "secondary_label", "secondary_href",
+  "accent", "color", "cta_label", "cta_caption", "tags", "chips", "stats",
+  "image.id", "image_url"
+] as const;
+
+const DIRECTUS_SECTION_FIELDS = [
+  "slug", "route", "section_key", "position", "kicker", "title", "body",
+  "note", "badge", "image_alt", "search_placeholder", "search_shortcut",
+  "pill_label", "href", "primary_label", "primary_href", "secondary_label",
+  "secondary_href", "cta_label", "cta_caption", "email", "phone", "address",
+  "locale", "hours", "age", "bottom_email", "bottom_note", "meta",
+  "paragraphs", "image.id", "image_url"
+] as const;
+
+const DIRECTUS_SECTION_ITEM_FIELDS = [
+  "slug", "route", "section_key", "item_type", "position", "group_label",
+  "label", "title", "body", "value", "href", "provider", "rank", "mark",
+  "tone", "variant", "is_active", "caption", "width", "height", "values",
+  "image.id", "image_url"
+] as const;
+
 type NextFetchInit = RequestInit & {
   next?: {
     revalidate: number;
@@ -831,7 +854,7 @@ async function fetchDirectusBanners(route: StorefrontRoute): Promise<DirectusBan
 
   try {
     const response = await fetchDirectus(
-      `${DIRECTUS_URL}/items/storefront_banners?filter[route][_eq]=${route}&filter[status][_eq]=published&sort=position&fields=*`,
+      `${DIRECTUS_URL}/items/storefront_banners?filter[route][_eq]=${route}&filter[status][_eq]=published&sort=position&fields=${DIRECTUS_BANNER_FIELDS.join(",")}`,
       {
         next: {
           revalidate: 60
@@ -862,7 +885,7 @@ async function fetchDirectusSections(
 
   try {
     const response = await fetchDirectus(
-      `${DIRECTUS_URL}/items/storefront_sections?filter[route][_eq]=${route}&filter[status][_eq]=published&sort=position,slug&fields=*`,
+      `${DIRECTUS_URL}/items/storefront_sections?filter[route][_eq]=${route}&filter[status][_eq]=published&sort=position,slug&fields=${DIRECTUS_SECTION_FIELDS.join(",")}`,
       {
         next: {
           revalidate: 60
@@ -893,7 +916,7 @@ async function fetchDirectusSectionItems(
 
   try {
     const response = await fetchDirectus(
-      `${DIRECTUS_URL}/items/storefront_section_items?filter[route][_eq]=${route}&filter[status][_eq]=published&sort=section_key,position,slug&fields=*`,
+      `${DIRECTUS_URL}/items/storefront_section_items?filter[route][_eq]=${route}&filter[status][_eq]=published&sort=section_key,position,slug&fields=${DIRECTUS_SECTION_ITEM_FIELDS.join(",")}`,
       {
         next: {
           revalidate: 60
