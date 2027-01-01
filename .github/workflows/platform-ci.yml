@@ -49,3 +49,20 @@ jobs:
 
       - name: Run Lighthouse CI
         run: corepack pnpm dlx @lhci/cli@0.15.1 autorun --config=infra/ci/lighthouserc.json
+
+      - name: Collect Lighthouse diagnostics
+        if: always()
+        run: |
+          mkdir -p .lighthouseci
+          if [ -f /tmp/slotcity-web.log ]; then
+            cp /tmp/slotcity-web.log .lighthouseci/slotcity-web.log
+          fi
+
+      - name: Upload Lighthouse diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-diagnostics
+          path: .lighthouseci/
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,4 +1,4 @@
-import type { Route } from "next";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 
 import { getVipRouteContent } from "@slotcity/cms-sdk";
@@ -8,6 +8,21 @@ import { Reveal } from "../components/reveal";
 import { SiteFooter } from "../components/site-footer";
 import { TrackedGameCard } from "../components/tracked-game-card";
 import { TrackedLink } from "../components/tracked-link";
+
+
+export const metadata: Metadata = {
+  title: "VIP-розділ SlotCity: слоти та live casino",
+  description:
+    "VIP-розділ SlotCity: перегляньте добірки слотів і live casino та ознайомтеся з доступними умовами й правилами. Відповідальна гра. 21+.",
+  alternates: { canonical: "/vip" },
+  openGraph: {
+    title: "VIP-розділ SlotCity: слоти та live casino",
+    description:
+      "Добірки слотів і live casino у VIP-розділі SlotCity. Перевіряйте умови та правила. Відповідальна гра. 21+.",
+    url: "/vip",
+    type: "website"
+  }
+};
 
 export default async function VipPage() {
   const routeContent = await getVipRouteContent();

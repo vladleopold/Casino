@@ -1,4 +1,4 @@
-import type { Route } from "next";
+import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 
@@ -54,6 +54,41 @@ const promoPages: Record<string, PromoPage> = {
     secondaryLabel: "Усі акції"
   }
 };
+
+export function generateStaticParams() {
+  return Object.keys(promoPages).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const page = promoPages[slug];
+
+  if (!page) {
+    return {
+      title: "Акцію не знайдено | SlotCity",
+      robots: { index: false, follow: false }
+    };
+  }
+
+  const title = `${page.title} | SlotCity`;
+  const description = `${page.body} Перегляньте умови та правила. Відповідальна гра. 21+.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/promotions/${slug}` },
+    openGraph: {
+      title,
+      description,
+      url: `/promotions/${slug}`,
+      type: "website"
+    }
+  };
+}
 
 export default async function PromotionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

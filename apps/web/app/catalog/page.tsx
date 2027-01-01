@@ -478,6 +478,55 @@ export default async function CatalogPage(props: { searchParams: Promise<{ categ
         </div>
       </Reveal>
 
+      <Reveal className="slotcity-seo-shell" delay={0.24}>
+        <section className="slotcity-seo-lead" aria-labelledby="slotcity-slots-faq">
+          <span className="slotcity-section-kicker">Довідка про слоти</span>
+          <h2 id="slotcity-slots-faq">Поширені запитання про слоти онлайн</h2>
+          <p>
+            Короткі пояснення допоможуть розібратися в термінах каталогу та перевірити правила
+            конкретної гри до початку сесії.
+          </p>
+        </section>
+        <div className="slotcity-faq-grid">
+          <article className="slotcity-faq-card">
+            <span className="slotcity-section-kicker">Вибір гри</span>
+            <h3>Як обрати ігровий автомат?</h3>
+            <p>
+              Почніть із теми та формату, які вам цікаві. Потім прочитайте правила, перевірте
+              доступні ставки, кількість барабанів і ліній або способів виграшу. Опис кожного
+              слота важливіший за його назву чи рекламне зображення.
+            </p>
+          </article>
+          <article className="slotcity-faq-card">
+            <span className="slotcity-section-kicker">Термінологія</span>
+            <h3>Що означає RTP у слотах?</h3>
+            <p>
+              RTP — теоретичний відсоток повернення ставок, розрахований на дуже велику кількість
+              ігрових раундів. Він не прогнозує результат окремої сесії та не гарантує повернення
+              коштів конкретному гравцеві.
+            </p>
+          </article>
+          <article className="slotcity-faq-card">
+            <span className="slotcity-section-kicker">Механіка</span>
+            <h3>Що таке волатильність слота?</h3>
+            <p>
+              Волатильність описує характер коливань результатів: наскільки часто можуть
+              траплятися виграшні події та наскільки різними можуть бути їхні розміри. Це
+              характеристика ризику, а не спосіб передбачити наступний результат.
+            </p>
+          </article>
+          <article className="slotcity-faq-card">
+            <span className="slotcity-section-kicker">Формати</span>
+            <h3>Чим слоти відрізняються від live casino?</h3>
+            <p>
+              Слоти — цифрові ігри з результатами, що визначаються програмною механікою.
+              У live casino ігровий процес відбувається у прямому ефірі зі студії. Переглянути
+              відповідний розділ можна на сторінці <Link href="/live">Live casino</Link>.
+            </p>
+          </article>
+        </div>
+      </Reveal>
+
       <SiteFooter route="catalog" />
       <MobileDock />
     </main>
