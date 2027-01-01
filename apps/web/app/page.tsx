@@ -15,7 +15,7 @@ import { SideRail } from "./components/side-rail";
 import { TopIconCarousel } from "./components/top-icon-carousel";
 
 export const metadata: Metadata = {
-  title: "Онлайн-казино та слоти в Україні",
+  title: "SlotCity — онлайн-казино та слоти в Україні",
   description:
     "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
   alternates: {
@@ -26,9 +26,18 @@ export const metadata: Metadata = {
     description:
       "SlotCity — більше емоцій у кожній грі: обирайте слоти, відкривайте live-розваги та знаходьте улюблені формати. Відповідальна гра. 21+.",
     url: "/",
-    type: "website"
+    type: "website",
+    siteName: "SlotCity"
   }
 };
+
+const websiteStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "SlotCity",
+  alternateName: ["Slot City", "Слот Сіті"],
+  url: "https://web-iota-neon-58.vercel.app/"
+} as const;
 
 function HeroDots() {
   return (
@@ -85,6 +94,7 @@ export default async function HomePage() {
 
   return (
     <LayoutShell route="home">
+      <script type="application/ld+json">{JSON.stringify(websiteStructuredData)}</script>
       <main className="slotcity-home slotcity-home-page">
       <div className="slotcity-page-glow slotcity-page-glow-gold" />
       <div className="slotcity-page-glow slotcity-page-glow-green" />

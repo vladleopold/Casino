@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Route } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -54,6 +55,56 @@ const promoPages: Record<string, PromoPage> = {
     secondaryLabel: "Усі акції"
   }
 };
+
+
+const promoSeo: Record<string, { title: string; description: string }> = {
+  "welcome-pack": {
+    title: "Вітальний пакет — умови стартового бонусу",
+    description: "Інформація про вітальний пакет SlotCity, перші депозити та порядок активації бонусної пропозиції. 21+."
+  },
+  "city-vip": {
+    title: "CITY VIP — преміальні пропозиції та зали",
+    description: "Дізнайтеся про VIP-напрям SlotCity, преміальні зали та персональні пропозиції. Доступність залежить від умов програми. 21+."
+  },
+  "lucky-season": {
+    title: "Сезон удачі — турніри та призові кампанії",
+    description: "Сезонна промо-сторінка SlotCity: турніри, prize drops та кампанії. Перевірте умови участі й терміни. 21+."
+  }
+};
+
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const pageSeo = promoSeo[slug];
+
+  if (!pageSeo) {
+    return { robots: { index: false, follow: true } };
+  }
+
+  const canonical = `/promotions/${slug}`;
+  const socialTitle = `${pageSeo.title} | SlotCity`;
+
+  return {
+    title: pageSeo.title,
+    description: pageSeo.description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      locale: "uk_UA",
+      title: socialTitle,
+      description: pageSeo.description,
+      url: canonical
+    },
+    twitter: {
+      card: "summary",
+      title: socialTitle,
+      description: pageSeo.description
+    }
+  };
+}
 
 export default async function PromotionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

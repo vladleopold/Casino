@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 
@@ -26,6 +27,27 @@ const registrationSteps = [
     body: "Слоти, live-зали, турніри та добірки бонусних ігор доступні з першої ж сесії."
   }
 ];
+
+
+export const metadata: Metadata = {
+  title: "Реєстрація — створення акаунта",
+  description: "Дізнайтеся, як створити акаунт SlotCity за телефоном, email або підтримуваним способом входу. Азартні ігри — лише 21+.",
+  alternates: {
+    canonical: "/registration"
+  },
+  openGraph: {
+    type: "website",
+    locale: "uk_UA",
+    title: "Реєстрація — створення акаунта | SlotCity",
+    description: "Дізнайтеся, як створити акаунт SlotCity за телефоном, email або підтримуваним способом входу. Азартні ігри — лише 21+.",
+    url: "/registration"
+  },
+  twitter: {
+    card: "summary",
+    title: "Реєстрація — створення акаунта | SlotCity",
+    description: "Дізнайтеся, як створити акаунт SlotCity за телефоном, email або підтримуваним способом входу. Азартні ігри — лише 21+."
+  }
+};
 
 export default function RegistrationPage() {
   return (
